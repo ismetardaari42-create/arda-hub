@@ -8,64 +8,47 @@
 /* Siyah Cam & Beyaz Cam Tema Değişkenleri */
 body.theme-dark {
   --bg-base: #050506;
-  --bg-glow:
-    radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 44%),
-    radial-gradient(circle at 88% 88%, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0) 46%),
-    radial-gradient(circle at 52% 40%, rgba(180, 180, 195, 0.07) 0%, rgba(0, 0, 0, 0) 52%),
-    #050506;
-  --text-main: #f8f8fa;
-  --text-muted: rgba(240, 240, 245, 0.62);
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 48%, rgba(16, 16, 20, 0.78) 100%);
-  --glass-bg-blur: linear-gradient(150deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 45%, rgba(16, 16, 20, 0.56) 100%);
-  --glass-bg-strong: linear-gradient(155deg, rgba(38, 38, 44, 0.96) 0%, rgba(16, 16, 20, 0.98) 100%);
-  --glass-border: rgba(255, 255, 255, 0.21);
-  --glass-inner-top: rgba(255, 255, 255, 0.44);
-  --glass-shadow: 0 10px 26px rgba(0, 0, 0, 0.46);
-  --pill-bg: rgba(22, 22, 26, 0.88);
+  --bg-page: #070709;
+  --text-main: #f5f5f7;
+  --text-muted: rgba(235, 235, 242, 0.62);
+  --glass-bg: rgba(26, 26, 30, 0.88);
+  --glass-bg-blur: rgba(28, 28, 34, 0.56);
+  --glass-bg-strong: #151519;
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-inner-top: rgba(255, 255, 255, 0.28);
+  --pill-bg: #17171b;
   --pill-bg-blur: rgba(22, 22, 26, 0.58);
-  --icon-bg: rgba(255, 255, 255, 0.13);
+  --icon-bg: rgba(255, 255, 255, 0.12);
   --icon-color: #ffffff;
-  --active-tile-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.95) 0%, rgba(226, 226, 232, 0.90) 100%);
-  --active-tile-text: #09090b;
-  --active-tile-muted: rgba(9, 9, 11, 0.62);
-  --active-icon-bg: rgba(9, 9, 11, 0.10);
-  --btn-bg: rgba(255, 255, 255, 0.11);
-  --btn-primary-bg: #ffffff;
+  --btn-bg: rgba(255, 255, 255, 0.10);
+  --btn-primary-bg: #f5f5f7;
   --btn-primary-text: #08080a;
-  --input-bg: rgba(0, 0, 0, 0.45);
-  --meter-track: rgba(255, 255, 255, 0.15);
-  --meter-fill: #ffffff;
-  --chip-bg: rgba(255, 255, 255, 0.14);
+  --input-bg: #0c0c10;
+  --meter-track: rgba(255, 255, 255, 0.14);
+  --meter-fill: #f5f5f7;
+  --chip-bg: rgba(255, 255, 255, 0.12);
   --danger-bg: rgba(255, 255, 255, 0.08);
   --danger-border: rgba(255, 255, 255, 0.30);
 }
 
 body.theme-light {
   --bg-base: #ececef;
-  --bg-glow:
-    radial-gradient(circle at 12% 10%, rgba(0, 0, 0, 0.07) 0%, rgba(0, 0, 0, 0) 44%),
-    radial-gradient(circle at 88% 88%, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0) 46%),
-    #ececef;
+  --bg-page: #e5e5ea;
   --text-main: #0b0b0e;
   --text-muted: rgba(15, 15, 20, 0.58);
-  --glass-bg: linear-gradient(150deg, rgba(255, 255, 255, 0.92) 0%, rgba(246, 246, 250, 0.86) 55%, rgba(232, 232, 238, 0.90) 100%);
-  --glass-bg-blur: linear-gradient(150deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.50) 52%, rgba(232, 232, 238, 0.68) 100%);
-  --glass-bg-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 240, 245, 0.98) 100%);
-  --glass-border: rgba(255, 255, 255, 0.96);
-  --glass-inner-top: rgba(255, 255, 255, 1);
-  --glass-shadow: 0 10px 24px rgba(0, 0, 0, 0.10);
-  --pill-bg: rgba(255, 255, 255, 0.90);
+  --glass-bg: rgba(255, 255, 255, 0.94);
+  --glass-bg-blur: rgba(255, 255, 255, 0.62);
+  --glass-bg-strong: #ffffff;
+  --glass-border: rgba(0, 0, 0, 0.10);
+  --glass-inner-top: #ffffff;
+  --pill-bg: #f6f6f8;
   --pill-bg-blur: rgba(255, 255, 255, 0.64);
   --icon-bg: rgba(10, 10, 14, 0.08);
   --icon-color: #0b0b0e;
-  --active-tile-bg: linear-gradient(150deg, rgba(16, 16, 20, 0.96) 0%, rgba(36, 36, 42, 0.92) 100%);
-  --active-tile-text: #f8f8fa;
-  --active-tile-muted: rgba(248, 248, 250, 0.68);
-  --active-icon-bg: rgba(255, 255, 255, 0.16);
   --btn-bg: rgba(12, 12, 16, 0.07);
   --btn-primary-bg: #0b0b0e;
   --btn-primary-text: #ffffff;
-  --input-bg: rgba(255, 255, 255, 0.78);
+  --input-bg: #f0f0f4;
   --meter-track: rgba(12, 12, 16, 0.12);
   --meter-fill: #0b0b0e;
   --chip-bg: rgba(12, 12, 16, 0.08);
@@ -77,25 +60,25 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: var(--bg-base);
+  background: var(--bg-base);
   color: var(--text-main);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Statik GPU dostu arka plan */
-.liquid-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: var(--bg-glow);
+/* Gerçek blur yalnızca kullanıcı seçerse yüklenir */
+body.glass-blur.theme-dark {
+  background: radial-gradient(circle at 12% 10%, rgba(255, 255, 255, 0.13) 0%, #050506 46%),
+              radial-gradient(circle at 88% 88%, rgba(255, 255, 255, 0.10) 0%, #050506 48%),
+              #050506;
 }
 
-/* Gece Loş Ekran Filtresi (tüm ekran üstü, dokunuş geçirir) */
+body.glass-blur.theme-light {
+  background: radial-gradient(circle at 12% 10%, rgba(0, 0, 0, 0.07) 0%, #ececef 46%),
+              #ececef;
+}
+
+/* Gece Loş Ekran Filtresi */
 .night-filter-overlay {
   position: fixed;
   top: 0;
@@ -107,12 +90,26 @@ html, body {
   background-color: transparent;
 }
 
-/* Yüzen Üst Bar */
+/* Güç tasarrufu / Zoom açıkken arkadaki sayfaları tamamen gizle (0 GPU/CPU çizimi) */
+body.power-save #pagesContainer,
+body.power-save #topBar,
+body.power-save #editBar,
+body.power-save #widgetZoomOverlay {
+  display: none !important;
+}
+
+body.widget-zoomed #pagesContainer,
+body.widget-zoomed #topBar,
+body.widget-zoomed #editBar {
+  display: none !important;
+}
+
+/* Üst Yüzen Bar (flex-gap yerine margin, Android 7 güvenli) */
 .top-bar {
   position: fixed;
-  top: 12px;
-  left: 16px;
-  right: 16px;
+  top: 10px;
+  left: 14px;
+  right: 14px;
   height: 46px;
   display: flex;
   align-items: center;
@@ -125,18 +122,20 @@ html, body {
   pointer-events: auto;
   display: flex;
   align-items: center;
-  gap: 4px;
   padding: 5px;
   border-radius: 999px;
   background: var(--pill-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-inner-top), 0 8px 20px rgba(0, 0, 0, 0.26);
+}
+
+.glass-pill > * + * {
+  margin-left: 4px;
 }
 
 body.glass-blur .glass-pill {
   background: var(--pill-bg-blur);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .page-tab, .pill-btn, .pill-icon {
@@ -181,8 +180,8 @@ body.glass-blur .glass-pill {
   color: var(--btn-primary-text);
 }
 
-.pill-btn:active, .pill-icon:active, .page-tab:active, .liquid-btn:active, .shortcut-tile:active {
-  opacity: 0.78;
+.pill-btn:active, .pill-icon:active, .page-tab:active, .liquid-btn:active, .shortcut-tile:active, .btn-card-zoom:active {
+  opacity: 0.72;
 }
 
 /* Yatay Kaydırılabilir Sayfalar */
@@ -210,57 +209,51 @@ body.glass-blur .glass-pill {
   flex-shrink: 0;
   scroll-snap-align: start;
   -webkit-scroll-snap-align: start;
-  padding: 72px 16px 26px 16px;
+  padding: 68px 14px 22px 14px;
   overflow-y: auto;
 }
 
 body.editing .page {
-  padding-bottom: 92px;
+  padding-bottom: 88px;
 }
 
 .page.page-disabled {
   display: none;
 }
 
-/* 4 Sütunlu Grid */
+/* 4 Sütunlu Grid (sıfır artık boşluk) */
 .home-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: minmax(144px, auto);
-  gap: 13px;
+  grid-auto-rows: minmax(132px, auto);
+  grid-gap: 12px;
+  gap: 12px;
   max-width: 1180px;
   margin: 0 auto;
 }
 
-/* Kart Tasarımı (Hafif Cam Varsayılan) */
+/* Ultra Hafif Kart */
 .glass-tile {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 16px;
-  border-radius: 24px;
+  padding: 15px;
+  border-radius: 22px;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-inner-top), var(--glass-shadow);
+  box-shadow: inset 0 1px 0 var(--glass-inner-top);
   overflow: hidden;
 }
 
 body.glass-blur .glass-tile {
   background: var(--glass-bg-blur);
-  -webkit-backdrop-filter: blur(22px) saturate(145%);
-  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
-.glass-tile::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 36%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 100%);
-  pointer-events: none;
+.glass-tile[data-size="4"] {
+  grid-column: span 4;
 }
 
 .glass-tile[data-size="2"] {
@@ -269,22 +262,6 @@ body.glass-blur .glass-tile {
 
 .glass-tile[data-size="1"] {
   grid-column: span 1;
-}
-
-.glass-tile.tile-active {
-  background: var(--active-tile-bg);
-  color: var(--active-tile-text);
-  border-color: rgba(255, 255, 255, 0.88);
-}
-
-.glass-tile.tile-active .tile-kicker,
-.glass-tile.tile-active .tile-subtitle {
-  color: var(--active-tile-muted);
-}
-
-.glass-tile.tile-active .tile-icon {
-  background: var(--active-icon-bg);
-  color: var(--active-tile-text);
 }
 
 .clickable-tile {
@@ -299,15 +276,16 @@ body.glass-blur .glass-tile {
 .tile-head {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-bottom: 10px;
-  position: relative;
-  z-index: 1;
+  margin-bottom: 9px;
+}
+
+.tile-head > * + * {
+  margin-left: 8px;
 }
 
 .tile-icon {
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--icon-bg);
   color: var(--icon-color);
@@ -315,22 +293,44 @@ body.glass-blur .glass-tile {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .tile-kicker {
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1.1px;
+  letter-spacing: 1px;
   color: var(--text-muted);
   text-transform: uppercase;
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-card-zoom {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: var(--btn-bg);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+body.editing .btn-card-zoom,
+.glass-tile.is-zoomed .btn-card-zoom {
+  display: none;
 }
 
 .tile-title {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 700;
-  letter-spacing: -0.35px;
+  letter-spacing: -0.3px;
 }
 
 .tile-subtitle {
@@ -343,7 +343,7 @@ body.glass-blur .glass-tile {
 .status-chip {
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.6px;
   padding: 4px 8px;
   border-radius: 999px;
   background: var(--chip-bg);
@@ -359,7 +359,7 @@ body.glass-blur .glass-tile {
 }
 
 .status-chip.subtle {
-  opacity: 0.76;
+  opacity: 0.78;
 }
 
 .mini-link-btn {
@@ -371,6 +371,7 @@ body.glass-blur .glass-tile {
   padding: 5px 9px;
   border-radius: 999px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 /* Butonlar */
@@ -385,6 +386,7 @@ body.glass-blur .glass-tile {
   border-radius: 13px;
   cursor: pointer;
   min-height: 36px;
+  white-space: nowrap;
 }
 
 .liquid-btn.primary-btn {
@@ -402,23 +404,15 @@ body.glass-blur .glass-tile {
   width: 100%;
 }
 
-.liquid-btn.large-btn {
-  padding: 14px 32px;
-  font-size: 15px;
-  border-radius: 18px;
-}
-
 /* Karşılama Kartı */
 .greeting-body {
   margin-top: auto;
-  position: relative;
-  z-index: 1;
 }
 
 .ambient-greeting {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.7px;
   line-height: 1.12;
 }
 
@@ -428,34 +422,56 @@ body.glass-blur .glass-tile {
   color: var(--text-muted);
 }
 
-/* Saat Kartı */
+/* Saat + Saniye Kartı */
 .clock-body {
   margin-top: auto;
-  position: relative;
-  z-index: 1;
+}
+
+.time-line,
+.big-time-line {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
 }
 
 .time-main {
-  font-size: 44px;
+  font-size: 46px;
   font-weight: 700;
-  letter-spacing: -1.6px;
+  letter-spacing: -1.5px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.time-sec {
+  display: inline-block;
+  min-width: 1.78em;
+  margin-left: 4px;
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-muted);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
 .date-main {
   margin-top: 7px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--text-muted);
+}
+
+/* Okul / Uyku Kart Gövdesi */
+.school-tile-body {
+  margin-top: auto;
 }
 
 /* To-Do Kartı */
 .todo-add-row {
   display: flex;
-  gap: 8px;
   margin-bottom: 10px;
-  position: relative;
-  z-index: 1;
+}
+
+.todo-add-row input {
+  margin-right: 8px;
 }
 
 .todo-add-row input,
@@ -474,28 +490,27 @@ body.glass-blur .glass-tile {
 }
 
 .todo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 158px;
+  max-height: 152px;
   overflow-y: auto;
-  position: relative;
-  z-index: 1;
 }
 
 .todo-item {
   display: flex;
   align-items: center;
-  gap: 9px;
   padding: 8px 10px;
   border-radius: 12px;
   background: var(--btn-bg);
-  border: 1px solid rgba(128, 128, 138, 0.16);
+  border: 1px solid rgba(128, 128, 138, 0.14);
+}
+
+.todo-item + .todo-item {
+  margin-top: 6px;
 }
 
 .todo-check {
   width: 22px;
   height: 22px;
+  margin-right: 9px;
   border-radius: 50%;
   border: 1.5px solid var(--text-muted);
   background: transparent;
@@ -535,6 +550,7 @@ body.glass-blur .glass-tile {
   line-height: 1;
   width: 26px;
   height: 26px;
+  margin-left: 6px;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -542,17 +558,16 @@ body.glass-blur .glass-tile {
 .empty-hint {
   font-size: 12px;
   color: var(--text-muted);
-  padding: 8px 2px;
+  padding: 6px 2px;
 }
 
 /* Özel Kısayollar Kartı */
 .shortcuts-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-gap: 8px;
   gap: 8px;
-  position: relative;
-  z-index: 1;
-  max-height: 196px;
+  max-height: 190px;
   overflow-y: auto;
 }
 
@@ -563,21 +578,21 @@ body.glass-blur .glass-tile {
 .shortcut-tile {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 12px 13px;
-  border-radius: 16px;
+  padding: 11px 12px;
+  border-radius: 15px;
   background: var(--btn-bg);
   border: 1px solid var(--glass-border);
   color: var(--text-main);
   text-decoration: none;
   font-size: 13px;
   font-weight: 600;
-  min-height: 48px;
+  min-height: 46px;
 }
 
 .shortcut-badge {
   width: 28px;
   height: 28px;
+  margin-right: 9px;
   border-radius: 10px;
   background: var(--icon-bg);
   color: var(--text-main);
@@ -599,23 +614,37 @@ body.glass-blur .glass-tile {
 .night-controls {
   display: flex;
   flex-direction: column;
-  gap: 12px;
   margin-top: auto;
-  position: relative;
-  z-index: 1;
+}
+
+.widget-nightFilter[data-size="4"]:not(.is-zoomed) .night-controls {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .night-top-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+}
+
+.night-top-row > * + * {
+  margin-left: 8px;
+}
+
+.night-slider-wrap {
+  margin-top: 10px;
+}
+
+.widget-nightFilter[data-size="4"]:not(.is-zoomed) .night-slider-wrap {
+  flex: 1;
+  margin-top: 0;
+  margin-left: 18px;
 }
 
 .tone-group {
   display: flex;
-  gap: 4px;
   padding: 3px;
   border-radius: 12px;
   background: var(--input-bg);
@@ -634,6 +663,10 @@ body.glass-blur .glass-tile {
   cursor: pointer;
 }
 
+.tone-btn + .tone-btn {
+  margin-left: 4px;
+}
+
 .tone-btn.active {
   background: var(--btn-primary-bg);
   color: var(--btn-primary-text);
@@ -642,7 +675,6 @@ body.glass-blur .glass-tile {
 .meter-row {
   display: flex;
   flex-direction: column;
-  gap: 6px;
 }
 
 .meter-label {
@@ -650,6 +682,7 @@ body.glass-blur .glass-tile {
   justify-content: space-between;
   font-size: 12px;
   color: var(--text-muted);
+  margin-bottom: 5px;
 }
 
 .meter-track {
@@ -673,40 +706,27 @@ body.glass-blur .glass-tile {
   cursor: pointer;
 }
 
-/* Pil & Bağlantı Kartı */
+/* Pil & Bağlantı */
 .device-body {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
   margin-top: auto;
-  position: relative;
-  z-index: 1;
 }
 
 .device-bat-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
+  margin-bottom: 7px;
 }
 
 .device-bat-val {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.6px;
   font-variant-numeric: tabular-nums;
 }
 
-.stat-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  position: relative;
-  z-index: 1;
-}
-
 .stat-list.compact {
-  margin-top: 2px;
+  margin-top: 8px;
 }
 
 .stat-item {
@@ -715,12 +735,14 @@ body.glass-blur .glass-tile {
   align-items: center;
   font-size: 12px;
   padding-bottom: 4px;
-  border-bottom: 1px solid rgba(128, 128, 138, 0.2);
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(128, 128, 138, 0.18);
 }
 
 .stat-item.no-line {
   border-bottom: none;
   padding-bottom: 0;
+  margin-bottom: 0;
 }
 
 .stat-item span {
@@ -730,14 +752,11 @@ body.glass-blur .glass-tile {
 /* Vakit Çizelgesi */
 .period-body {
   margin-top: auto;
-  position: relative;
-  z-index: 1;
 }
 
 .period-track {
   display: flex;
-  gap: 5px;
-  margin: 10px 0 8px 0;
+  margin: 8px 0 6px 0;
 }
 
 .period-track span {
@@ -746,9 +765,13 @@ body.glass-blur .glass-tile {
   font-size: 10px;
   font-weight: 700;
   padding: 6px 0;
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--btn-bg);
   color: var(--text-muted);
+}
+
+.period-track span + span {
+  margin-left: 4px;
 }
 
 .period-track span.current {
@@ -758,10 +781,8 @@ body.glass-blur .glass-tile {
 
 /* Hızlı Not */
 .widget-quickNote textarea {
-  position: relative;
-  z-index: 1;
   width: 100%;
-  min-height: 92px;
+  min-height: 88px;
   flex: 1;
   resize: none;
   background: var(--input-bg);
@@ -779,10 +800,9 @@ body.glass-blur .glass-tile {
 .cal-weekdays, .cal-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-gap: 4px;
   gap: 4px;
   text-align: center;
-  position: relative;
-  z-index: 1;
 }
 
 .cal-weekdays span {
@@ -800,15 +820,15 @@ body.glass-blur .glass-tile {
 .cal-day {
   position: relative;
   font-size: 11px;
-  padding: 6px 0;
-  border-radius: 10px;
+  padding: 5px 0;
+  border-radius: 9px;
   font-variant-numeric: tabular-nums;
 }
 
 .cal-grid.big .cal-day {
   font-size: 15px;
-  padding: 14px 0;
-  border-radius: 14px;
+  padding: 13px 0;
+  border-radius: 13px;
   background: var(--btn-bg);
   cursor: pointer;
 }
@@ -835,7 +855,7 @@ body.glass-blur .glass-tile {
   height: 5px;
   border-radius: 50%;
   background: currentColor;
-  bottom: 3px;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
   opacity: 0.85;
@@ -849,10 +869,6 @@ body.glass-blur .glass-tile {
   display: flex;
   flex-direction: column;
   justify-content: center;
-}
-
-.full-cal-card {
-  width: 100%;
 }
 
 .cal-nav {
@@ -870,8 +886,11 @@ body.glass-blur .glass-tile {
 
 .day-note-row {
   display: flex;
-  gap: 8px;
   margin-top: 8px;
+}
+
+.day-note-row > * + * {
+  margin-left: 8px;
 }
 
 .feedback-line {
@@ -884,7 +903,7 @@ body.glass-blur .glass-tile {
 .clock-only-card {
   text-align: center;
   align-items: center;
-  padding: 58px 28px;
+  padding: 56px 24px;
 }
 
 .big-greeting {
@@ -894,13 +913,28 @@ body.glass-blur .glass-tile {
   color: var(--text-muted);
 }
 
+.big-time-line {
+  margin-top: 12px;
+  justify-content: center;
+}
+
 .big-time {
-  margin-top: 10px;
-  font-size: 108px;
+  font-size: 104px;
   font-weight: 700;
   letter-spacing: -4px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
+}
+
+.big-sec {
+  display: inline-block;
+  min-width: 1.78em;
+  margin-left: 8px;
+  font-size: 46px;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
 }
 
 .big-date {
@@ -909,22 +943,231 @@ body.glass-blur .glass-tile {
   color: var(--text-muted);
 }
 
-/* Düzenleme Modu (hafif çerçeve, animasyonsuz) */
+/* HERHANGİ BİR WİDGET TAM EKRAN KATMANI */
+.widget-zoom-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 65;
+  display: none;
+  flex-direction: column;
+  padding: 14px;
+  background: var(--bg-base);
+}
+
+.widget-zoom-overlay.open {
+  display: flex;
+}
+
+.zoom-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-shrink: 0;
+}
+
+.zoom-title {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.zoom-top-actions {
+  display: flex;
+  align-items: center;
+}
+
+.zoom-top-actions > * + * {
+  margin-left: 8px;
+}
+
+#btnZoomJumpCalendar {
+  display: none;
+}
+
+#btnZoomJumpCalendar.visible {
+  display: inline-block;
+}
+
+.widget-zoom-host {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  overflow-y: auto;
+}
+
+.widget-zoom-host .glass-tile.is-zoomed {
+  width: 100%;
+  max-width: 1120px;
+  min-height: 100%;
+  padding: 26px;
+  border-radius: 28px;
+  cursor: default;
+}
+
+/* Tam ekran modda kartlara özel dev tipografi */
+.widget-greeting.is-zoomed .greeting-body,
+.widget-clock.is-zoomed .clock-body,
+.widget-deviceStatus.is-zoomed .device-body,
+.widget-period.is-zoomed .period-body,
+.widget-nightFilter.is-zoomed .night-controls {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.widget-greeting.is-zoomed .greeting-body {
+  text-align: center;
+}
+.widget-greeting.is-zoomed .ambient-greeting {
+  font-size: 56px;
+}
+.widget-greeting.is-zoomed .ambient-sub {
+  font-size: 20px;
+  margin-top: 14px;
+}
+
+.widget-clock.is-zoomed .clock-body {
+  text-align: center;
+}
+.widget-clock.is-zoomed .time-line {
+  justify-content: center;
+}
+.widget-clock.is-zoomed .time-main {
+  font-size: 112px;
+  letter-spacing: -4px;
+}
+.widget-clock.is-zoomed .time-sec {
+  font-size: 48px;
+  margin-left: 8px;
+}
+.widget-clock.is-zoomed .date-main {
+  font-size: 24px;
+  margin-top: 14px;
+}
+
+.widget-todo.is-zoomed .todo-list {
+  max-height: none;
+  flex: 1;
+}
+.widget-todo.is-zoomed .todo-add-row input {
+  padding: 14px;
+  font-size: 16px;
+}
+.widget-todo.is-zoomed .todo-item {
+  padding: 14px 16px;
+}
+.widget-todo.is-zoomed .todo-text {
+  font-size: 18px;
+}
+.widget-todo.is-zoomed .todo-check {
+  width: 30px;
+  height: 30px;
+  font-size: 15px;
+}
+
+.widget-shortcuts.is-zoomed .shortcuts-grid {
+  max-height: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: 12px;
+  gap: 12px;
+}
+.widget-shortcuts.is-zoomed .shortcut-tile {
+  min-height: 82px;
+  font-size: 17px;
+  padding: 18px;
+}
+
+.widget-deviceStatus.is-zoomed .device-bat-row {
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 18px;
+}
+.widget-deviceStatus.is-zoomed .device-bat-val {
+  font-size: 78px;
+}
+.widget-deviceStatus.is-zoomed .meter-track {
+  height: 12px;
+  margin-bottom: 24px;
+}
+.widget-deviceStatus.is-zoomed .stat-item {
+  font-size: 20px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.widget-period.is-zoomed .period-body {
+  text-align: center;
+}
+.widget-period.is-zoomed .tile-title {
+  font-size: 48px;
+}
+.widget-period.is-zoomed .period-track {
+  margin: 26px 0 18px 0;
+}
+.widget-period.is-zoomed .period-track span {
+  font-size: 18px;
+  padding: 18px 0;
+}
+.widget-period.is-zoomed .tile-subtitle {
+  font-size: 18px;
+}
+
+.widget-miniCalendar.is-zoomed .cal-weekdays span {
+  font-size: 14px;
+  padding: 10px 0;
+}
+.widget-miniCalendar.is-zoomed .cal-day {
+  font-size: 21px;
+  padding: 16px 0;
+  border-radius: 13px;
+}
+
+.widget-quickNote.is-zoomed textarea {
+  font-size: 19px;
+  line-height: 1.6;
+  min-height: 58vh;
+  padding: 18px;
+}
+
+.widget-nightFilter.is-zoomed .night-controls {
+  width: 100%;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.widget-nightFilter.is-zoomed .night-slider-wrap {
+  margin-top: 24px;
+}
+.widget-nightFilter.is-zoomed .meter-label {
+  font-size: 16px;
+}
+
+/* Düzenleme Modu */
 .tile-edit-controls {
   display: none;
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 9px;
+  right: 9px;
   z-index: 12;
-  gap: 4px;
   padding: 4px;
   border-radius: 999px;
-  background: rgba(8, 8, 10, 0.85);
+  background: rgba(8, 8, 10, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
+.tile-edit-controls > * + * {
+  margin-left: 4px;
+}
+
 body.theme-light .tile-edit-controls {
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   border-color: rgba(0, 0, 0, 0.24);
 }
 
@@ -949,7 +1192,7 @@ body.editing .tile-edit-controls {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   display: flex;
@@ -964,11 +1207,10 @@ body.theme-light .edit-chip-btn {
 
 .edit-floating-bar {
   position: fixed;
-  bottom: 18px;
+  bottom: 16px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 45;
-  gap: 10px;
   padding: 8px 12px;
   display: none;
 }
@@ -983,15 +1225,15 @@ body.editing .edit-floating-bar {
   padding: 0 6px;
 }
 
-/* Okul Modu */
-.school-overlay {
+/* OKUL & UYKU (GÜÇ TASARRUFU EKRANLARI) */
+.eco-overlay {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: #020203;
-  color: #f4f4f6;
+  background: #000000;
+  color: #9898a0;
   z-index: 80;
   display: none;
   align-items: center;
@@ -1000,36 +1242,111 @@ body.editing .edit-floating-bar {
   text-align: center;
 }
 
-.school-overlay.active {
+.eco-overlay.active {
   display: flex;
 }
 
-.school-chip {
-  background: rgba(255, 255, 255, 0.12);
-  color: #f4f4f6;
-  border-color: rgba(255, 255, 255, 0.24);
-  margin-bottom: 18px;
+.eco-sheet {
+  max-width: 520px;
+  width: 100%;
+  opacity: 0.88;
+}
+
+.eco-sheet.dim-extra {
+  opacity: 0.36;
+}
+
+.eco-chip {
   display: inline-block;
-}
-
-.school-clock {
-  font-size: 76px;
+  font-size: 10px;
   font-weight: 700;
+  letter-spacing: 1.4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #7e7e86;
+  margin-bottom: 18px;
+}
+
+.eco-clock {
+  font-size: 92px;
+  font-weight: 600;
   letter-spacing: -3px;
+  line-height: 1;
   font-variant-numeric: tabular-nums;
-  opacity: 0.86;
+  color: #a8a8b2;
 }
 
-.school-date {
-  margin-top: 4px;
-  font-size: 16px;
-  color: rgba(244, 244, 246, 0.56);
+.eco-date {
+  margin-top: 10px;
+  font-size: 17px;
+  color: #66666e;
 }
 
-.school-text {
-  margin: 18px 0 28px 0;
-  font-size: 14px;
-  color: rgba(244, 244, 246, 0.58);
+.eco-meta-row {
+  margin-top: 18px;
+  font-size: 13px;
+  color: #6e6e77;
+}
+
+.eco-meta-row span + span {
+  margin-left: 18px;
+}
+
+.eco-text {
+  margin: 12px 0 28px 0;
+  font-size: 12px;
+  color: #54545c;
+}
+
+.eco-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.eco-actions > * {
+  margin: 5px;
+}
+
+.eco-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: #0d0d10;
+  color: #8f8f99;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 11px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+}
+
+.eco-btn-main {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #c7c7d0;
+  background: #17171c;
+}
+
+/* Uyku Modu renk ve parlaklık seviyeleri */
+.sleep-overlay.tone-red .sleep-clock,
+.sleep-overlay.tone-red .sleep-date,
+.sleep-overlay.tone-red .sleep-chip {
+  color: #c94438;
+  border-color: rgba(201, 68, 56, 0.3);
+}
+
+.sleep-overlay.level-bright .eco-sheet {
+  opacity: 0.92;
+}
+.sleep-overlay.level-dim .eco-sheet {
+  opacity: 0.50;
+}
+.sleep-overlay.level-ultra .eco-sheet {
+  opacity: 0.24;
+}
+
+.sleep-actions {
+  margin-top: 34px;
 }
 
 /* Modallar */
@@ -1039,7 +1356,7 @@ body.editing .edit-floating-bar {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.72);
+  background: rgba(0, 0, 0, 0.78);
   z-index: 90;
   display: none;
   align-items: center;
@@ -1081,19 +1398,18 @@ body.editing .edit-floating-bar {
   line-height: 1.45;
 }
 
-/* Kısayol Yönetimi */
+/* Kısayol & Liste Satırları */
+.shortcut-form > * + * {
+  margin-top: 8px;
+}
 .shortcut-form {
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
 .shortcut-manage-list,
 .widget-lib-list,
 .page-order-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
   margin-top: 12px;
 }
 
@@ -1101,16 +1417,20 @@ body.editing .edit-floating-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
   padding: 11px 13px;
-  border-radius: 15px;
+  border-radius: 14px;
   background: var(--btn-bg);
-  border: 1px solid rgba(128, 128, 138, 0.18);
+  border: 1px solid rgba(128, 128, 138, 0.16);
+}
+
+.lib-row + .lib-row {
+  margin-top: 8px;
 }
 
 .lib-row-text {
   min-width: 0;
   flex: 1;
+  margin-right: 10px;
 }
 
 .lib-row strong {
@@ -1153,7 +1473,6 @@ body.editing .edit-floating-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
   margin-bottom: 10px;
   font-size: 13px;
 }
@@ -1173,13 +1492,27 @@ body.editing .edit-floating-bar {
 .inline-btns {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
 }
 
-/* Dikey Tablet & Küçük Ekran Uyumu */
+.inline-btns > * + * {
+  margin-left: 6px;
+}
+
+/* Tablet Dikey & Küçük Ekran */
 @media (max-width: 960px) {
   .home-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .glass-tile[data-size="4"] {
+    grid-column: span 2;
+  }
+  .widget-nightFilter[data-size="4"]:not(.is-zoomed) .night-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .widget-nightFilter[data-size="4"]:not(.is-zoomed) .night-slider-wrap {
+    margin-left: 0;
+    margin-top: 10px;
   }
   .edit-hint {
     display: none;
@@ -1190,18 +1523,36 @@ body.editing .edit-floating-bar {
   .home-grid {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
+  .glass-tile[data-size="4"],
   .glass-tile[data-size="2"],
   .glass-tile[data-size="1"] {
     grid-column: span 1;
   }
-  .shortcuts-grid {
+  .shortcuts-grid,
+  .widget-shortcuts.is-zoomed .shortcuts-grid {
     grid-template-columns: repeat(1, minmax(0, 1fr));
   }
-  .ambient-greeting {
-    font-size: 27px;
+  .ambient-greeting,
+  .widget-greeting.is-zoomed .ambient-greeting {
+    font-size: 28px;
   }
-  .big-time {
-    font-size: 72px;
+  .time-main {
+    font-size: 38px;
+  }
+  .time-sec {
+    font-size: 20px;
+  }
+  .big-time,
+  .widget-clock.is-zoomed .time-main {
+    font-size: 64px;
+    letter-spacing: -2px;
+  }
+  .big-sec,
+  .widget-clock.is-zoomed .time-sec {
+    font-size: 28px;
+  }
+  .eco-clock {
+    font-size: 64px;
   }
   .page-tab {
     padding: 6px 10px;

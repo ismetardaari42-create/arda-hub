@@ -1,6 +1,6 @@
 (function () {
-  var SETTINGS_KEY = 'ardaHomeSettings_v3';
-  var LEGACY_KEY = 'ardaHomeSettings_v2';
+  var SETTINGS_KEY = 'ardaHomeSettings_v4';
+  var LEGACY_KEYS = ['ardaHomeSettings_v3', 'ardaHomeSettings_v2'];
 
   var MONTHS_TR = [
     'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -12,16 +12,17 @@
   ];
 
   var WIDGET_META = {
-    greeting:     { title: 'Akıllı Karşılama',      desc: 'Vakte göre karşılama mesajı' },
-    clock:        { title: 'Saat & Tarih',          desc: 'Büyük saat ve tarih kartı' },
-    school:       { title: 'Okul Modu',             desc: 'Tek dokunuşla Okuldayım / Evdeyim' },
-    todo:         { title: 'Yapılacaklar (To-Do)',  desc: 'Hafif ve kalıcı görev listesi' },
-    shortcuts:    { title: 'Özel Kısayollar',       desc: 'İstediğin site veya uygulama linkleri' },
-    nightFilter:  { title: 'Gece Loş Ekran Filtresi', desc: 'Koyu / sıcak ekran karartma katmanı' },
-    deviceStatus: { title: 'Pil & Bağlantı',        desc: 'Batarya yüzdesi ve internet durumu' },
-    period:       { title: 'Vakit Çizelgesi',       desc: 'Sabah / Öğle / Akşam / Gece akışı' },
-    miniCalendar: { title: 'Mini Takvim',           desc: 'Aylık görünüm ve not işaretleri' },
-    quickNote:    { title: 'Hızlı Not',             desc: 'Otomatik kaydedilen kısa not alanı' }
+    greeting:     { title: 'Akıllı Karşılama',       desc: 'Vakte göre karşılama mesajı' },
+    clock:        { title: 'Saat & Saniye',          desc: 'Saniyeli büyük saat ve tarih kartı' },
+    school:       { title: 'Okul Modu',              desc: 'Güç tasarruflu siyah ekran modu' },
+    sleep:        { title: 'Uyku Modu',              desc: 'Kısık gece başucu saati' },
+    deviceStatus: { title: 'Pil & Bağlantı',         desc: 'Batarya yüzdesi ve internet durumu' },
+    period:       { title: 'Vakit Çizelgesi',        desc: 'Sabah / Öğle / Akşam / Gece akışı' },
+    todo:         { title: 'Yapılacaklar (To-Do)',   desc: 'Hafif ve kalıcı görev listesi' },
+    shortcuts:    { title: 'Özel Kısayollar',        desc: 'İstediğin site veya uygulama linkleri' },
+    miniCalendar: { title: 'Mini Takvim',            desc: 'Aylık görünüm ve not işaretleri' },
+    quickNote:    { title: 'Hızlı Not',              desc: 'Otomatik kaydedilen kısa not alanı' },
+    nightFilter:  { title: 'Gece Loş Ekran Filtresi', desc: 'Koyu / sıcak ekran karartma katmanı' }
   };
 
   var PAGE_META = {
@@ -31,10 +32,11 @@
   };
 
   var DEFAULT_WIDGET_ORDER = [
-    'greeting', 'clock', 'school',
+    'greeting', 'clock',
+    'school', 'sleep', 'deviceStatus', 'period',
     'todo', 'shortcuts',
-    'nightFilter', 'deviceStatus', 'period',
-    'miniCalendar', 'quickNote'
+    'miniCalendar', 'quickNote',
+    'nightFilter'
   ];
 
   var DEFAULT_PAGE_ORDER = ['pageHome', 'pageCalendar', 'pageClock'];
@@ -49,6 +51,11 @@
     theme: 'dark',
     glassMode: 'lite',
     schoolMode: false,
+    schoolSince: '',
+    schoolDim: false,
+    sleepMode: false,
+    sleepTone: 'white',
+    sleepLevel: 'dim',
     quickNote: '',
     dayNotes: {},
     todos: [],
@@ -63,25 +70,27 @@
       greeting: true,
       clock: true,
       school: true,
-      todo: true,
-      shortcuts: true,
-      nightFilter: true,
+      sleep: true,
       deviceStatus: true,
       period: true,
+      todo: true,
+      shortcuts: true,
       miniCalendar: true,
-      quickNote: true
+      quickNote: true,
+      nightFilter: true
     },
     widgetSize: {
       greeting: 2,
-      clock: 1,
+      clock: 2,
       school: 1,
-      todo: 2,
-      shortcuts: 2,
-      nightFilter: 2,
+      sleep: 1,
       deviceStatus: 1,
       period: 1,
+      todo: 2,
+      shortcuts: 2,
       miniCalendar: 2,
-      quickNote: 2
+      quickNote: 2,
+      nightFilter: 4
     },
     pageOrder: DEFAULT_PAGE_ORDER.slice(),
     pageVisible: {
@@ -90,6 +99,10 @@
       pageClock: true
     }
   };
+
+  var BURN_IN_SHIFTS = [
+    [0, 0], [6, -5], [-5, 6], [5, 5], [-6, -4]
+  ];
 
   function safePromise(p) {
     if (p && typeof p.then === 'function') {
@@ -107,6 +120,39 @@
 
   function getDateKey(y, m, d) {
     return y + '-' + (m + 1) + '-' + d;
+  }
+
+  function hasClass(el, cls) {
+    return !!(el && el.classList && el.classList.contains(cls));
+  }
+
+  function findAncestorByAttr(el, attr) {
+    while (el && el !== document) {
+      if (el.getAttribute && el.getAttribute(attr)) return el;
+      el = el.parentNode;
+    }
+    return null;
+  }
+
+  function findAncestorByClass(el, cls, stopAt) {
+    while (el && el !== stopAt && el !== document) {
+      if (hasClass(el, cls)) return el;
+      el = el.parentNode;
+    }
+    if (el === stopAt && hasClass(el, cls)) return el;
+    return null;
+  }
+
+  function isInteractiveControl(el, stopAt) {
+    while (el && el !== stopAt && el !== document) {
+      var tag = el.tagName ? el.tagName.toUpperCase() : '';
+      if (tag === 'BUTTON' || tag === 'A' || tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'LABEL') {
+        return true;
+      }
+      if (hasClass(el, 'tile-edit-controls')) return true;
+      el = el.parentNode;
+    }
+    return false;
   }
 
   function sanitizeUrl(raw) {
@@ -127,13 +173,28 @@
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) {
-        var oldRaw = localStorage.getItem(LEGACY_KEY);
-        if (oldRaw) {
-          var oldS = JSON.parse(oldRaw);
-          if (typeof oldS.userName === 'string') base.userName = oldS.userName;
-          if (oldS.theme === 'dark' || oldS.theme === 'light') base.theme = oldS.theme;
-          if (typeof oldS.quickNote === 'string') base.quickNote = oldS.quickNote;
-          if (oldS.dayNotes && typeof oldS.dayNotes === 'object') base.dayNotes = oldS.dayNotes;
+        for (var li = 0; li < LEGACY_KEYS.length; li++) {
+          var oldRaw = localStorage.getItem(LEGACY_KEYS[li]);
+          if (oldRaw) {
+            var oldS = JSON.parse(oldRaw);
+            if (typeof oldS.userName === 'string') base.userName = oldS.userName;
+            if (oldS.theme === 'dark' || oldS.theme === 'light') base.theme = oldS.theme;
+            if (oldS.glassMode === 'lite' || oldS.glassMode === 'blur') base.glassMode = oldS.glassMode;
+            if (typeof oldS.quickNote === 'string') base.quickNote = oldS.quickNote;
+            if (oldS.dayNotes && typeof oldS.dayNotes === 'object') base.dayNotes = oldS.dayNotes;
+            if (oldS.todos && oldS.todos.length >= 0) base.todos = oldS.todos;
+            if (oldS.shortcuts && oldS.shortcuts.length >= 0) base.shortcuts = oldS.shortcuts;
+            if (oldS.nightFilter && typeof oldS.nightFilter === 'object') {
+              base.nightFilter.enabled = !!oldS.nightFilter.enabled;
+              if (typeof oldS.nightFilter.opacity === 'number') {
+                base.nightFilter.opacity = Math.max(0, Math.min(80, oldS.nightFilter.opacity));
+              }
+              if (oldS.nightFilter.tone === 'dark' || oldS.nightFilter.tone === 'warm') {
+                base.nightFilter.tone = oldS.nightFilter.tone;
+              }
+            }
+            break;
+          }
         }
         return base;
       }
@@ -143,6 +204,13 @@
       if (s.theme === 'dark' || s.theme === 'light') base.theme = s.theme;
       if (s.glassMode === 'lite' || s.glassMode === 'blur') base.glassMode = s.glassMode;
       if (typeof s.schoolMode === 'boolean') base.schoolMode = s.schoolMode;
+      if (typeof s.schoolSince === 'string') base.schoolSince = s.schoolSince;
+      if (typeof s.schoolDim === 'boolean') base.schoolDim = s.schoolDim;
+      if (typeof s.sleepMode === 'boolean') base.sleepMode = s.sleepMode;
+      if (s.sleepTone === 'white' || s.sleepTone === 'red') base.sleepTone = s.sleepTone;
+      if (s.sleepLevel === 'bright' || s.sleepLevel === 'dim' || s.sleepLevel === 'ultra') base.sleepLevel = s.sleepLevel;
+      if (base.sleepMode) base.schoolMode = false;
+
       if (typeof s.quickNote === 'string') base.quickNote = s.quickNote;
       if (s.dayNotes && typeof s.dayNotes === 'object') base.dayNotes = s.dayNotes;
       if (s.todos && s.todos.length >= 0) base.todos = s.todos;
@@ -181,7 +249,9 @@
       }
       if (s.widgetSize) {
         for (k in base.widgetSize) {
-          if (s.widgetSize[k] === 1 || s.widgetSize[k] === 2) base.widgetSize[k] = s.widgetSize[k];
+          if (s.widgetSize[k] === 1 || s.widgetSize[k] === 2 || s.widgetSize[k] === 4) {
+            base.widgetSize[k] = s.widgetSize[k];
+          }
         }
       }
 
@@ -241,21 +311,39 @@
   var isEditing = false;
   var draggedWidgetId = null;
 
+  var zoomedWidgetId = null;
+  var zoomedNode = null;
+  var zoomPlaceholder = null;
+  var savedPageIdx = 0;
+
+  var secTimer = null;
+  var connTimer = null;
+  var ecoMinuteTimeout = null;
+  var shiftIdx = 0;
+  var lastBatteryLabel = '—';
+
   var elGrid = document.getElementById('dashboardGrid');
   var elPagesContainer = document.getElementById('pagesContainer');
   var elPageTabs = document.getElementById('pageTabs');
   var elNightOverlay = document.getElementById('nightFilterOverlay');
   var elBtnToggleNight = document.getElementById('btnToggleNight');
   var elBtnFullscreen = document.getElementById('btnFullscreen');
-  var elSchoolTileCard = document.getElementById('schoolTileCard');
-  var elSchoolTileState = document.getElementById('schoolTileState');
-  var elSchoolTileSub = document.getElementById('schoolTileSub');
-  var elSchoolOverlay = document.getElementById('schoolOverlay');
   var elQuickNote = document.getElementById('quickNoteInput');
   var elQuickNoteSaved = document.getElementById('quickNoteSaved');
   var elSettingsModal = document.getElementById('settingsModal');
   var elWidgetLibModal = document.getElementById('widgetLibModal');
   var elShortcutModal = document.getElementById('shortcutModal');
+  var elZoomOverlay = document.getElementById('widgetZoomOverlay');
+  var elZoomHost = document.getElementById('widgetZoomHost');
+  var elZoomTitle = document.getElementById('zoomTitle');
+  var elBtnZoomJumpCalendar = document.getElementById('btnZoomJumpCalendar');
+  var elSchoolOverlay = document.getElementById('schoolOverlay');
+  var elSchoolSheet = document.getElementById('schoolSheet');
+  var elSleepOverlay = document.getElementById('sleepOverlay');
+  var elSleepSheet = document.getElementById('sleepSheet');
+
+  var elHomeSec = document.getElementById('homeSec');
+  var elBigSec = document.getElementById('bigSec');
 
   /* Tema & Cam Performans Modu */
   function applyVisualSettings() {
@@ -323,16 +411,19 @@
     }
   }
 
-  /* Saat & Karşılama (yalnızca dakika değişince DOM günceller) */
-  function updateClock(force) {
-    var now = new Date();
-    var minKey = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate() + '-' + now.getHours() + '-' + now.getMinutes();
-    if (!force && minKey === lastMinuteKey) return;
-    lastMinuteKey = minKey;
-
+  /* Saat + Saniye */
+  function updateMinuteFields(now) {
     var tStr = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
     var fullDate = now.getDate() + ' ' + MONTHS_TR[now.getMonth()] + ' ' + now.getFullYear() + ' ' + DAYS_TR[now.getDay()];
     var shortDate = now.getDate() + ' ' + MONTHS_TR[now.getMonth()] + ' ' + DAYS_TR[now.getDay()];
+
+    document.getElementById('schoolClock').textContent = tStr;
+    document.getElementById('schoolDate').textContent = fullDate;
+    document.getElementById('sleepClock').textContent = tStr;
+    document.getElementById('sleepDate').textContent = shortDate;
+
+    if (settings.schoolMode || settings.sleepMode) return;
+
     var info = getGreetingInfo(now);
     var todayNote = settings.dayNotes[getDateKey(now.getFullYear(), now.getMonth(), now.getDate())];
 
@@ -343,8 +434,6 @@
     document.getElementById('bigDate').textContent = fullDate;
     document.getElementById('bigGreeting').textContent = info.phrase;
     document.getElementById('bigPeriodPill').textContent = info.pill;
-    document.getElementById('schoolClock').textContent = tStr;
-    document.getElementById('schoolDate').textContent = fullDate;
 
     document.getElementById('ambientPill').textContent = info.pill;
     document.getElementById('ambientGreeting').textContent = info.phrase;
@@ -366,20 +455,210 @@
     }
   }
 
-  /* Okul Modu */
-  function applySchoolMode(on) {
-    settings.schoolMode = on;
-    saveSettings();
-    if (on) {
-      elSchoolTileCard.classList.add('tile-active');
-      elSchoolTileState.textContent = 'Okuldayım';
-      elSchoolTileSub.textContent = 'Dönünce dokun';
-      elSchoolOverlay.classList.add('active');
+  function updateClock(force) {
+    var now = new Date();
+    var minKey = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate() + '-' + now.getHours() + '-' + now.getMinutes();
+
+    if (!settings.schoolMode && !settings.sleepMode) {
+      var secText = ':' + pad2(now.getSeconds());
+      elHomeSec.textContent = secText;
+      elBigSec.textContent = secText;
+    }
+
+    if (force || minKey !== lastMinuteKey) {
+      lastMinuteKey = minKey;
+      updateMinuteFields(now);
+      if (settings.sleepMode) {
+        shiftIdx = (shiftIdx + 1) % BURN_IN_SHIFTS.length;
+        var pos = BURN_IN_SHIFTS[shiftIdx];
+        elSleepSheet.style.transform = 'translate(' + pos[0] + 'px,' + pos[1] + 'px)';
+      }
+    }
+  }
+
+  /* Güç Dostu Zamanlayıcı Yönetimi */
+  function stopAllTimers() {
+    if (secTimer) {
+      clearInterval(secTimer);
+      secTimer = null;
+    }
+    if (connTimer) {
+      clearInterval(connTimer);
+      connTimer = null;
+    }
+    if (ecoMinuteTimeout) {
+      clearTimeout(ecoMinuteTimeout);
+      ecoMinuteTimeout = null;
+    }
+  }
+
+  function scheduleNextEcoMinute() {
+    if (ecoMinuteTimeout) clearTimeout(ecoMinuteTimeout);
+    var now = new Date();
+    var ms = (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 120;
+    if (ms < 500) ms = 1000;
+    ecoMinuteTimeout = setTimeout(function () {
+      if (document.hidden) return;
+      updateClock(true);
+      if (settings.schoolMode || settings.sleepMode) {
+        scheduleNextEcoMinute();
+      }
+    }, ms);
+  }
+
+  function restartTimers() {
+    stopAllTimers();
+    if (document.hidden) return;
+
+    if (settings.schoolMode || settings.sleepMode) {
+      updateClock(true);
+      scheduleNextEcoMinute();
     } else {
-      elSchoolTileCard.classList.remove('tile-active');
-      elSchoolTileState.textContent = 'Evdeyim';
-      elSchoolTileSub.textContent = 'Okul modunu açmak için dokun';
+      updateClock(true);
+      secTimer = setInterval(function () { updateClock(false); }, 1000);
+      connTimer = setInterval(updateConnectionStatus, 30000);
+    }
+  }
+
+  /* Okul & Uyku Modu Görünümleri */
+  function getCurrentPageIdx() {
+    var w = elPagesContainer.clientWidth || 1;
+    return Math.round(elPagesContainer.scrollLeft / w);
+  }
+
+  function syncEcoUI() {
+    var anyPowerSave = settings.schoolMode || settings.sleepMode;
+    if (anyPowerSave) document.body.classList.add('power-save');
+    else document.body.classList.remove('power-save');
+
+    if (settings.schoolMode) {
+      elSchoolOverlay.classList.add('active');
+      document.getElementById('schoolSince').textContent = 'Başlangıç: ' + (settings.schoolSince || '—');
+      document.getElementById('schoolBattery').textContent = 'Pil: ' + lastBatteryLabel;
+      if (settings.schoolDim) {
+        elSchoolSheet.classList.add('dim-extra');
+        document.getElementById('btnSchoolDim').textContent = 'Ekstra Karart: Açık';
+      } else {
+        elSchoolSheet.classList.remove('dim-extra');
+        document.getElementById('btnSchoolDim').textContent = 'Ekstra Karart: Kapalı';
+      }
+    } else {
       elSchoolOverlay.classList.remove('active');
+    }
+
+    if (settings.sleepMode) {
+      elSleepOverlay.classList.add('active');
+      elSleepOverlay.classList.remove('tone-white', 'tone-red', 'level-bright', 'level-dim', 'level-ultra');
+      elSleepOverlay.classList.add(settings.sleepTone === 'red' ? 'tone-red' : 'tone-white');
+      elSleepOverlay.classList.add('level-' + settings.sleepLevel);
+
+      document.getElementById('btnSleepTone').textContent = settings.sleepTone === 'red'
+        ? 'Renk: Kırmızı'
+        : 'Renk: Kısık Beyaz';
+
+      var lvlLabel = 'Kısık';
+      if (settings.sleepLevel === 'bright') lvlLabel = 'Normal';
+      else if (settings.sleepLevel === 'ultra') lvlLabel = 'Çok Kısık';
+      document.getElementById('btnSleepDim').textContent = 'Işık: ' + lvlLabel;
+    } else {
+      elSleepOverlay.classList.remove('active');
+    }
+  }
+
+  function applySchoolMode(on) {
+    if (on) {
+      savedPageIdx = getCurrentPageIdx();
+      closeWidgetZoom();
+      setEditMode(false);
+      var now = new Date();
+      settings.schoolSince = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+      settings.schoolMode = true;
+      settings.sleepMode = false;
+    } else {
+      settings.schoolMode = false;
+      settings.schoolSince = '';
+    }
+    saveSettings();
+    syncEcoUI();
+    restartTimers();
+    if (!on && !settings.sleepMode) {
+      updateConnectionStatus();
+      setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
+    }
+  }
+
+  function applySleepMode(on) {
+    if (on) {
+      savedPageIdx = getCurrentPageIdx();
+      closeWidgetZoom();
+      setEditMode(false);
+      settings.sleepMode = true;
+      settings.schoolMode = false;
+      shiftIdx = 0;
+      elSleepSheet.style.transform = 'translate(0px,0px)';
+    } else {
+      settings.sleepMode = false;
+    }
+    saveSettings();
+    syncEcoUI();
+    restartTimers();
+    if (!on && !settings.schoolMode) {
+      updateConnectionStatus();
+      setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
+    }
+  }
+
+  /* Herhangi Bir Widget'ı Tam Ekran Açma / Kapatma */
+  function openWidgetZoom(id) {
+    if (isEditing || settings.schoolMode || settings.sleepMode) return;
+    if (!WIDGET_META[id] || id === 'school' || id === 'sleep') return;
+    if (zoomedWidgetId === id) return;
+    if (zoomedWidgetId) closeWidgetZoom();
+
+    var node = elGrid.querySelector('[data-widget="' + id + '"]');
+    if (!node || !node.parentNode) return;
+
+    savedPageIdx = getCurrentPageIdx();
+    zoomPlaceholder = document.createComment('zoom-ph');
+    node.parentNode.insertBefore(zoomPlaceholder, node);
+
+    zoomedNode = node;
+    zoomedWidgetId = id;
+    node.classList.add('is-zoomed');
+    elZoomHost.appendChild(node);
+
+    elZoomTitle.textContent = WIDGET_META[id].title;
+    if (id === 'miniCalendar') elBtnZoomJumpCalendar.classList.add('visible');
+    else elBtnZoomJumpCalendar.classList.remove('visible');
+
+    document.body.classList.add('widget-zoomed');
+    elZoomOverlay.classList.add('open');
+    elZoomOverlay.setAttribute('aria-hidden', 'false');
+    if (id === 'clock') updateClock(true);
+  }
+
+  function closeWidgetZoom() {
+    if (!zoomedNode) return;
+
+    zoomedNode.classList.remove('is-zoomed');
+    if (zoomPlaceholder && zoomPlaceholder.parentNode) {
+      zoomPlaceholder.parentNode.insertBefore(zoomedNode, zoomPlaceholder);
+      zoomPlaceholder.parentNode.removeChild(zoomPlaceholder);
+    } else {
+      elGrid.appendChild(zoomedNode);
+      applyWidgetsLayout();
+    }
+
+    zoomedNode = null;
+    zoomedWidgetId = null;
+    zoomPlaceholder = null;
+
+    elZoomOverlay.classList.remove('open');
+    elZoomOverlay.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('widget-zoomed');
+
+    if (!settings.schoolMode && !settings.sleepMode) {
+      setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
     }
   }
 
@@ -412,7 +691,7 @@
       btnCheck.type = 'button';
       btnCheck.className = 'todo-check';
       btnCheck.textContent = item.done ? '✓' : '';
-      btnCheck.setAttribute('aria-label', 'Tamamlandı olarak işaretle');
+      btnCheck.setAttribute('aria-label', 'Tamamlandı işaretle');
 
       var spanText = document.createElement('span');
       spanText.className = 'todo-text';
@@ -507,7 +786,6 @@
       a.appendChild(lbl);
       grid.appendChild(a);
 
-      /* Yönetim listesi satırı */
       var mRow = document.createElement('div');
       mRow.className = 'lib-row';
       var mText = document.createElement('div');
@@ -565,11 +843,13 @@
     renderShortcuts();
   }
 
-  /* Pil & Bağlantı Durumu */
+  /* Pil & Bağlantı */
   function renderBatteryUnavailable() {
+    lastBatteryLabel = 'Okunamıyor';
     document.getElementById('batteryLevelText').textContent = '—';
     document.getElementById('batteryStateText').textContent = 'Desteklenmiyor';
     document.getElementById('batteryBarFill').style.width = '0%';
+    document.getElementById('schoolBattery').textContent = 'Pil: Okunamıyor';
   }
 
   function renderBattery(bat) {
@@ -578,9 +858,11 @@
       return;
     }
     var pct = Math.round(bat.level * 100);
+    lastBatteryLabel = '%' + pct + (bat.charging ? ' (Şarjda)' : '');
     document.getElementById('batteryLevelText').textContent = '%' + pct;
     document.getElementById('batteryStateText').textContent = bat.charging ? 'Şarj oluyor' : 'Pilde';
     document.getElementById('batteryBarFill').style.width = pct + '%';
+    document.getElementById('schoolBattery').textContent = 'Pil: ' + lastBatteryLabel;
   }
 
   function initBattery() {
@@ -701,7 +983,7 @@
       var node = elGrid.querySelector('[data-widget="' + id + '"]');
       if (!node) continue;
 
-      elGrid.appendChild(node);
+      if (zoomedNode !== node) elGrid.appendChild(node);
       node.setAttribute('data-size', String(settings.widgetSize[id] || 1));
 
       var isVis = settings.widgetVisible[id] !== false;
@@ -744,14 +1026,16 @@
       moveWidget(id, 1);
     });
 
+    var curSz = settings.widgetSize[id] || 1;
     var btnSize = document.createElement('button');
     btnSize.type = 'button';
     btnSize.className = 'edit-chip-btn';
-    btnSize.title = 'Boyut';
-    btnSize.textContent = (settings.widgetSize[id] === 2) ? '1×' : '2×';
+    btnSize.title = 'Boyut değiştir';
+    btnSize.textContent = curSz + '×';
     btnSize.addEventListener('click', function (e) {
       e.stopPropagation();
-      settings.widgetSize[id] = (settings.widgetSize[id] === 2) ? 1 : 2;
+      var nextSz = curSz === 1 ? 2 : (curSz === 2 ? 4 : 1);
+      settings.widgetSize[id] = nextSz;
       saveSettings();
       applyWidgetsLayout();
     });
@@ -840,6 +1124,7 @@
   }
 
   function setEditMode(active) {
+    if (active) closeWidgetZoom();
     isEditing = active;
     if (active) document.body.classList.add('editing');
     else document.body.classList.remove('editing');
@@ -944,6 +1229,7 @@
   }
 
   function updateActiveTab() {
+    if (settings.schoolMode || settings.sleepMode || zoomedWidgetId) return;
     var w = elPagesContainer.clientWidth || 1;
     var activeIdx = Math.round(elPagesContainer.scrollLeft / w);
     var tabs = elPageTabs.querySelectorAll('.page-tab');
@@ -1033,6 +1319,71 @@
 
   /* Olay Dinleyicileri */
   function bindEvents() {
+    /* Tek merkezden dokunulan widget'ı tam ekran açma */
+    elGrid.addEventListener('click', function (e) {
+      if (isEditing || settings.schoolMode || settings.sleepMode || zoomedWidgetId) return;
+      var target = e.target;
+      var tile = findAncestorByAttr(target, 'data-widget');
+      if (!tile) return;
+      var id = tile.getAttribute('data-widget');
+
+      if (id === 'school') {
+        if (!isInteractiveControl(target, tile)) applySchoolMode(true);
+        return;
+      }
+      if (id === 'sleep') {
+        if (!isInteractiveControl(target, tile)) applySleepMode(true);
+        return;
+      }
+
+      var zoomBtn = findAncestorByClass(target, 'btn-card-zoom', tile);
+      if (zoomBtn) {
+        e.stopPropagation();
+        openWidgetZoom(id);
+        return;
+      }
+      if (isInteractiveControl(target, tile)) return;
+      openWidgetZoom(id);
+    });
+
+    document.getElementById('btnCloseZoom').addEventListener('click', closeWidgetZoom);
+    elBtnZoomJumpCalendar.addEventListener('click', function () {
+      closeWidgetZoom();
+      goToPageById('pageCalendar');
+    });
+    elZoomOverlay.addEventListener('click', function (e) {
+      if (e.target === elZoomOverlay || e.target === elZoomHost) {
+        closeWidgetZoom();
+      }
+    });
+
+    /* Okul & Uyku butonları */
+    document.getElementById('btnReturnHome').addEventListener('click', function () {
+      applySchoolMode(false);
+    });
+    document.getElementById('btnSchoolDim').addEventListener('click', function () {
+      settings.schoolDim = !settings.schoolDim;
+      saveSettings();
+      syncEcoUI();
+    });
+
+    document.getElementById('btnWakeUp').addEventListener('click', function () {
+      applySleepMode(false);
+    });
+    document.getElementById('btnSleepTone').addEventListener('click', function () {
+      settings.sleepTone = (settings.sleepTone === 'red') ? 'white' : 'red';
+      saveSettings();
+      syncEcoUI();
+    });
+    document.getElementById('btnSleepDim').addEventListener('click', function () {
+      if (settings.sleepLevel === 'bright') settings.sleepLevel = 'dim';
+      else if (settings.sleepLevel === 'dim') settings.sleepLevel = 'ultra';
+      else settings.sleepLevel = 'bright';
+      saveSettings();
+      syncEcoUI();
+    });
+
+    /* Düzenleme & Üst Bar */
     document.getElementById('btnToggleEdit').addEventListener('click', function () {
       setEditMode(!isEditing);
     });
@@ -1117,6 +1468,15 @@
       })(modals[m]);
     }
 
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.keyCode === 27) {
+        if (hasClass(elShortcutModal, 'open')) elShortcutModal.classList.remove('open');
+        else if (hasClass(elWidgetLibModal, 'open')) elWidgetLibModal.classList.remove('open');
+        else if (hasClass(elSettingsModal, 'open')) elSettingsModal.classList.remove('open');
+        else if (zoomedWidgetId) closeWidgetZoom();
+      }
+    });
+
     var scrollTimer = null;
     elPagesContainer.addEventListener('scroll', function () {
       if (scrollTimer) clearTimeout(scrollTimer);
@@ -1124,15 +1484,7 @@
     });
     window.addEventListener('resize', updateActiveTab);
 
-    elSchoolTileCard.addEventListener('click', function () {
-      if (isEditing) return;
-      applySchoolMode(!settings.schoolMode);
-    });
-    document.getElementById('btnReturnHome').addEventListener('click', function () {
-      applySchoolMode(false);
-    });
-
-    /* To-Do olayları */
+    /* To-Do */
     document.getElementById('btnAddTodo').addEventListener('click', addTodo);
     document.getElementById('todoInput').addEventListener('keydown', function (e) {
       if (e.keyCode === 13 || e.key === 'Enter') addTodo();
@@ -1214,18 +1566,23 @@
 
     document.getElementById('btnResetAll').addEventListener('click', function () {
       if (confirm('Tüm ayarlar, görevler, kısayollar ve düzen sıfırlansın mı?')) {
+        closeWidgetZoom();
         localStorage.removeItem(SETTINGS_KEY);
-        localStorage.removeItem('ardaHomeFaceBank_v2');
+        for (var k = 0; k < LEGACY_KEYS.length; k++) {
+          localStorage.removeItem(LEGACY_KEYS[k]);
+        }
         settings = clone(DEFAULT_SETTINGS);
         applyVisualSettings();
         applyNightFilter();
         applyWidgetsLayout();
         applyPagesLayout();
+        syncEcoUI();
         renderTodos();
         renderShortcuts();
         renderAllCalendars();
         syncSettingsUI();
-        updateClock(true);
+        updateConnectionStatus();
+        restartTimers();
         elSettingsModal.classList.remove('open');
       }
     });
@@ -1233,9 +1590,11 @@
     window.addEventListener('online', updateConnectionStatus);
     window.addEventListener('offline', updateConnectionStatus);
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) {
-        updateClock(true);
+      if (document.hidden) {
+        stopAllTimers();
+      } else {
         updateConnectionStatus();
+        restartTimers();
       }
     });
   }
@@ -1250,22 +1609,12 @@
   renderShortcuts();
   renderAllCalendars();
   loadDayNote(nowRef.getDate(), nowRef.getMonth(), nowRef.getFullYear());
-  updateClock(true);
   syncSettingsUI();
   updateConnectionStatus();
   initBattery();
+  syncEcoUI();
   bindEvents();
-
-  if (settings.schoolMode) {
-    elSchoolTileCard.classList.add('tile-active');
-    elSchoolTileState.textContent = 'Okuldayım';
-    elSchoolTileSub.textContent = 'Dönünce dokun';
-    elSchoolOverlay.classList.add('active');
-  }
-
-  /* Hafif periyodik kontroller (CPU yormaz) */
-  setInterval(function () { updateClock(false); }, 10000);
-  setInterval(updateConnectionStatus, 30000);
+  restartTimers();
 
   if ('serviceWorker' in navigator) {
     var regSw = function () {
