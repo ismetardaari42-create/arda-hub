@@ -13,38 +13,38 @@
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="theme-dark">
+<body class="theme-dark glass-lite">
 
-  <!-- Akışkan siyah-beyaz Liquid Glass arka plan -->
-  <div class="liquid-backdrop" aria-hidden="true">
-    <div class="liquid-orb orb-a"></div>
-    <div class="liquid-orb orb-b"></div>
-    <div class="liquid-orb orb-c"></div>
-    <div class="liquid-orb orb-d"></div>
-    <div class="liquid-sheen"></div>
-  </div>
+  <!-- GPU dostu statik siyah-beyaz arka plan -->
+  <div class="liquid-backdrop" aria-hidden="true"></div>
 
-  <!-- Üst yüzen Liquid Glass çubuk -->
+  <!-- Gece Loş Ekran Filtresi Katmanı (tıklamayı engellemez) -->
+  <div class="night-filter-overlay" id="nightFilterOverlay" aria-hidden="true"></div>
+
+  <!-- Üst yüzen cam çubuk -->
   <header class="top-bar">
     <div class="glass-pill page-switcher" id="pageTabs"></div>
     <div class="glass-pill top-actions">
       <button type="button" class="pill-btn" id="btnToggleEdit" title="Düzenle">Düzenle</button>
-      <button type="button" class="pill-icon" id="btnToggleTheme" title="Siyah / Beyaz Tema">&#9680;</button>
+      <button type="button" class="pill-icon" id="btnToggleNight" title="Gece Loş Filtre" aria-label="Gece Loş Filtre">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button type="button" class="pill-icon" id="btnToggleTheme" title="Siyah / Beyaz Tema" aria-label="Tema">&#9680;</button>
       <button type="button" class="pill-icon" id="btnFullscreen" title="Tam Ekran" aria-label="Tam Ekran">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
       </button>
-      <button type="button" class="pill-icon" id="btnOpenSettings" title="Ayarlar">&#9881;</button>
+      <button type="button" class="pill-icon" id="btnOpenSettings" title="Ayarlar" aria-label="Ayarlar">&#9881;</button>
     </div>
   </header>
 
   <!-- Sağa / sola kaydırılabilir sayfalar -->
   <main class="pages-container" id="pagesContainer">
 
-    <!-- ANA PANEL (APPLE HOME DÜZENİ) -->
+    <!-- ANA PANEL -->
     <section class="page" id="pageHome" data-page-id="pageHome">
       <div class="home-grid" id="dashboardGrid">
 
-        <!-- 1. Akıllı Karşılama -->
+        <!-- 1. Akıllı Karşılama (2x) -->
         <article class="glass-tile widget-greeting" data-widget="greeting" data-size="2">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -55,11 +55,11 @@
           </div>
           <div class="greeting-body">
             <h1 class="ambient-greeting" id="ambientGreeting">Hoş geldin Arda</h1>
-            <p class="ambient-sub" id="ambientSub">Yüz doğrulama hazır</p>
+            <p class="ambient-sub" id="ambientSub">Her şey hazır</p>
           </div>
         </article>
 
-        <!-- 2. Saat ve Tarih -->
+        <!-- 2. Saat ve Tarih (1x) -->
         <article class="glass-tile widget-clock" data-widget="clock" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -74,7 +74,7 @@
           </div>
         </article>
 
-        <!-- 3. Okul Modu -->
+        <!-- 3. Okul Modu (1x) -->
         <article class="glass-tile widget-school clickable-tile" id="schoolTileCard" data-widget="school" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -89,68 +89,101 @@
           </div>
         </article>
 
-        <!-- 4. Kamera ve Yüz Doğrulama -->
-        <article class="glass-tile widget-camera" id="cameraTileCard" data-widget="camera" data-size="2">
+        <!-- 4. Yapılacaklar / To-Do (2x) -->
+        <article class="glass-tile widget-todo" data-widget="todo" data-size="2">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
             <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3"/><circle cx="12" cy="11" r="3"/><path d="M8 17c1-1.6 2.5-2.4 4-2.4s3 .8 4 2.4"/></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             </span>
-            <span class="tile-kicker">YÜZ TANIMA</span>
-            <span class="status-chip" id="camBadge">BEKLEMEDE</span>
+            <span class="tile-kicker">YAPILACAKLAR</span>
+            <span class="status-chip subtle" id="todoCountChip">0/0</span>
+            <button type="button" class="mini-link-btn" id="btnClearDoneTodos" title="Tamamlananları sil">Temizle</button>
           </div>
-          <div class="camera-layout">
-            <div class="video-host" id="cameraTileVideoHost">
-              <video id="cameraVideo" autoplay muted playsinline></video>
-              <div class="guide-oval" id="liveGuideOval"></div>
+          <div class="todo-add-row">
+            <input type="text" id="todoInput" maxlength="100" placeholder="Yeni görev ekle...">
+            <button type="button" class="liquid-btn primary-btn" id="btnAddTodo">Ekle</button>
+          </div>
+          <div class="todo-list" id="todoList"></div>
+        </article>
+
+        <!-- 5. Özel Kısayol Kartı (2x) -->
+        <article class="glass-tile widget-shortcuts" data-widget="shortcuts" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            <span class="tile-kicker">ÖZEL KISAYOLLAR</span>
+            <button type="button" class="mini-link-btn" id="btnOpenShortcutModal">+ Yönet</button>
+          </div>
+          <div class="shortcuts-grid" id="shortcutsGrid"></div>
+        </article>
+
+        <!-- 6. Gece Loş Ekran Filtresi (2x) -->
+        <article class="glass-tile widget-nightFilter" data-widget="nightFilter" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+            <span class="tile-kicker">GECE LOŞ FİLTRE</span>
+            <span class="status-chip" id="nightStateChip">KAPALI</span>
+          </div>
+          <div class="night-controls">
+            <div class="night-top-row">
+              <button type="button" class="liquid-btn primary-btn" id="btnNightToggle">Filtreyi Aç</button>
+              <div class="tone-group">
+                <button type="button" class="tone-btn active" id="btnToneDark">Koyu</button>
+                <button type="button" class="tone-btn" id="btnToneWarm">Sıcak</button>
+              </div>
             </div>
-            <div class="camera-info">
-              <div class="cam-status-text" id="camStatusText">Kamera başlatılmadı</div>
-              <div class="meter-row">
-                <div class="meter-label">
-                  <span>Canlı Benzerlik</span>
-                  <strong id="camMatchText">%0</strong>
-                </div>
-                <div class="meter-track">
-                  <div class="meter-fill" id="camMatchFill"></div>
-                </div>
+            <div class="meter-row">
+              <div class="meter-label">
+                <span>Karartma Seviyesi</span>
+                <strong id="nightOpacityVal">%40</strong>
               </div>
-              <div class="tile-actions">
-                <button type="button" class="liquid-btn primary-btn" id="btnQuickCam">Kamerayı Aç</button>
-                <button type="button" class="liquid-btn" id="btnOpenEnroll">Yüzümü Tanıt</button>
-              </div>
+              <input type="range" class="clean-range" id="nightOpacityRange" min="0" max="80" step="5" value="40">
             </div>
           </div>
         </article>
 
-        <!-- 5. Sistem ve Son Görülme -->
-        <article class="glass-tile widget-status" data-widget="status" data-size="1">
+        <!-- 7. Pil & Bağlantı (1x) -->
+        <article class="glass-tile widget-deviceStatus" data-widget="deviceStatus" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
             <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"/></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><path d="M22 11v2"/></svg>
             </span>
-            <span class="tile-kicker">KİMLİK</span>
+            <span class="tile-kicker">CİHAZ</span>
+            <span class="status-chip" id="devOnlineChip">KONTROL</span>
           </div>
-          <div class="stat-list">
-            <div class="stat-item"><span>Mod</span><strong id="statusModeLabel">Yüz Doğrulama</strong></div>
-            <div class="stat-item"><span>Eşik</span><strong id="statusThresholdLabel">%70</strong></div>
-            <div class="stat-item"><span>Son giriş</span><strong id="statusLastSeen">—</strong></div>
+          <div class="device-body">
+            <div class="device-bat-row">
+              <div class="device-bat-val" id="batteryLevelText">—</div>
+              <span class="tile-subtitle" id="batteryStateText">Pil okunuyor</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill" id="batteryBarFill"></div>
+            </div>
+            <div class="stat-list compact">
+              <div class="stat-item"><span>Bağlantı</span><strong id="connTypeText">—</strong></div>
+              <div class="stat-item no-line"><span>Durum</span><strong id="connHintText">—</strong></div>
+            </div>
           </div>
-          <button type="button" class="liquid-btn full-btn" id="btnTestWelcome">Karşılamayı Test Et</button>
         </article>
 
-        <!-- 6. Vakit Çizelgesi -->
+        <!-- 8. Vakit Çizelgesi (1x) -->
         <article class="glass-tile widget-period" data-widget="period" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
             <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
             </span>
             <span class="tile-kicker">VAKİT</span>
           </div>
           <div class="period-body">
-            <div class="tile-title" id="periodCurrentLabel">Öğle</div>
+            <div class="tile-title" id="periodCurrentLabel">Akşam</div>
             <div class="period-track" id="periodTrack">
               <span data-slot="sabah">S</span>
               <span data-slot="ogle">Ö</span>
@@ -158,11 +191,11 @@
               <span data-slot="aksam">A</span>
               <span data-slot="gece">G</span>
             </div>
-            <div class="tile-subtitle" id="periodNextLabel">Sonraki: İyi günler (14:00)</div>
+            <div class="tile-subtitle" id="periodNextLabel">Sonraki: Gece (23:00)</div>
           </div>
         </article>
 
-        <!-- 7. Mini Takvim -->
+        <!-- 9. Mini Takvim (2x) -->
         <article class="glass-tile widget-miniCalendar" data-widget="miniCalendar" data-size="2">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -178,7 +211,7 @@
           <div class="cal-grid mini" id="miniCalGrid"></div>
         </article>
 
-        <!-- 8. Hızlı Not -->
+        <!-- 10. Hızlı Not (2x) -->
         <article class="glass-tile widget-quickNote" data-widget="quickNote" data-size="2">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -224,8 +257,8 @@
     <section class="page" id="pageClock" data-page-id="pageClock">
       <div class="single-wrap clock-only-wrap">
         <div class="glass-tile clock-only-card">
-          <div class="status-chip" id="bigPeriodPill">ÖĞLE</div>
-          <div class="big-greeting" id="bigGreeting">İyi öğlenler Arda</div>
+          <div class="status-chip" id="bigPeriodPill">AKŞAM</div>
+          <div class="big-greeting" id="bigGreeting">İyi akşamlar Arda</div>
           <div class="big-time" id="bigTime">00:00</div>
           <div class="big-date" id="bigDate">20 Aralık 2026 Pazar</div>
         </div>
@@ -234,27 +267,11 @@
 
   </main>
 
-  <!-- Düzenleme Modu Alt Yüzen Bar -->
+  <!-- Düzenleme Modu Alt Bar -->
   <div class="edit-floating-bar glass-pill" id="editBar">
     <span class="edit-hint">Kartları sürükle veya oklarla sırala</span>
     <button type="button" class="liquid-btn" id="btnOpenWidgetLib">+ Widget Ekle <span id="widgetLibCount"></span></button>
     <button type="button" class="liquid-btn primary-btn" id="btnFinishEdit">Bitti</button>
-  </div>
-
-  <!-- Görüntü işleme gizli kanvasları -->
-  <canvas id="visionCanvas" width="160" height="120" class="hidden-canvas"></canvas>
-  <canvas id="descCanvas" width="36" height="36" class="hidden-canvas"></canvas>
-
-  <!-- Karşılama Katmanı -->
-  <div class="welcome-overlay" id="welcomeOverlay">
-    <div class="welcome-glass">
-      <div class="welcome-pill" id="welcomePill">DOĞRULANDI</div>
-      <div class="welcome-title" id="welcomeTitle">Merhaba Arda, hoş geldin!</div>
-      <div class="welcome-subtitle" id="welcomeSubtitle">İyi akşamlar • 18:15</div>
-      <div class="welcome-progress">
-        <div class="welcome-progress-bar" id="welcomeProgressBar"></div>
-      </div>
-    </div>
   </div>
 
   <!-- Okuldayım Modu Ekranı -->
@@ -263,12 +280,12 @@
       <div class="status-chip school-chip">OKUL MODU AKTİF</div>
       <div class="school-clock" id="schoolClock">08:15</div>
       <div class="school-date" id="schoolDate">Pazartesi</div>
-      <p class="school-text">Şu an okuldayım. Kamera güç tasarrufu için kapalı.</p>
+      <p class="school-text">Şu an okuldayım. Ekran güç tasarrufu için karartıldı.</p>
       <button type="button" class="liquid-btn primary-btn large-btn" id="btnReturnHome">Eve Geldim</button>
     </div>
   </div>
 
-  <!-- Widget Ekleme / Çıkarma Kütüphanesi -->
+  <!-- Widget Ekleme / Çıkarma Modalı -->
   <div class="modal-backdrop" id="widgetLibModal">
     <div class="modal-sheet glass-tile">
       <div class="modal-head">
@@ -280,53 +297,25 @@
     </div>
   </div>
 
-  <!-- 5 Açılı Yüz Kayıt Sihirbazı -->
-  <div class="modal-backdrop" id="enrollModal">
-    <div class="modal-sheet glass-tile enroll-sheet">
+  <!-- Özel Kısayol Yönetimi Modalı -->
+  <div class="modal-backdrop" id="shortcutModal">
+    <div class="modal-sheet glass-tile">
       <div class="modal-head">
-        <h2>Yüz Tanıma Kayıt Sihirbazı</h2>
-        <button type="button" class="pill-icon" id="btnCloseEnrollModal">&times;</button>
+        <h2>Özel Kısayol Yönetimi</h2>
+        <button type="button" class="pill-icon" id="btnCloseShortcutModal">&times;</button>
       </div>
-
-      <div id="enrollCaptureView">
-        <div class="enroll-steps-dots" id="enrollStepsDots"></div>
-        <div class="enroll-step-title" id="enrollStepLabel">1/5 — Düz Bak</div>
-        <p class="enroll-step-hint" id="enrollStepHint">Yüzünü çerçevenin içine ortala ve karşıya bak.</p>
-
-        <div class="enroll-viewport">
-          <div class="enroll-video-slot" id="enrollVideoSlot"></div>
-          <div class="enroll-oval" id="enrollLiveOval"></div>
-        </div>
-
-        <div class="meter-row enroll-meter">
-          <div class="meter-label">
-            <span id="enrollQualityText">Işık ve yüz hizası kontrol ediliyor...</span>
-          </div>
-          <div class="meter-track">
-            <div class="meter-fill" id="enrollQualityBar"></div>
-          </div>
-        </div>
-
-        <div class="modal-actions">
-          <button type="button" class="liquid-btn" id="btnCancelEnroll">Vazgeç</button>
-          <button type="button" class="liquid-btn primary-btn" id="btnCaptureSample">Örneği Yakala (1/5)</button>
-        </div>
+      <p class="modal-desc">Web sitesi (ör. <strong>https://...</strong>) veya desteklenen uygulama bağlantısı ekleyebilirsin. Şımart gibi bir uygulama/sahne linkin varsa doğrudan buraya yapıştır.</p>
+      <div class="shortcut-form">
+        <input type="text" id="shortcutNameInput" maxlength="24" placeholder="Kısayol adı (ör. Şımart)">
+        <input type="text" id="shortcutUrlInput" placeholder="Adres (ör. https://www.google.com)">
+        <button type="button" class="liquid-btn primary-btn" id="btnSaveShortcut">Kısayolu Ekle</button>
       </div>
-
-      <div id="enrollResultPanel" class="hidden-block">
-        <div class="result-badge">✓</div>
-        <h3 id="enrollResultTitle">Yüzün Başarıyla Kaydedildi</h3>
-        <p class="modal-desc" id="enrollResultDesc"></p>
-        <div class="modal-actions">
-          <button type="button" class="liquid-btn" id="btnAddExtraSample">+ Ek Işık Örneği</button>
-          <button type="button" class="liquid-btn" id="btnClearSamplesEnroll">Sil</button>
-          <button type="button" class="liquid-btn primary-btn" id="btnApplyEnroll">Tamam, Kullan</button>
-        </div>
-      </div>
+      <div class="feedback-line" id="shortcutFeedback"></div>
+      <div class="shortcut-manage-list" id="shortcutManageList"></div>
     </div>
   </div>
 
-  <!-- Ayarlar Paneli -->
+  <!-- Ayarlar Modalı -->
   <div class="modal-backdrop" id="settingsModal">
     <div class="modal-sheet glass-tile settings-sheet">
       <div class="modal-head">
@@ -336,7 +325,7 @@
       <div class="settings-body">
 
         <div class="setting-group">
-          <h3>Görünüm ve Karşılama</h3>
+          <h3>Görünüm ve Performans</h3>
           <label class="field-row">
             <span>İsmin</span>
             <input type="text" id="userNameInput" value="Arda">
@@ -349,43 +338,11 @@
             </select>
           </label>
           <label class="field-row">
-            <span>Karşılama süresi (sn)</span>
-            <input type="number" id="welcomeDurationInput" min="2" max="20" value="6">
-          </label>
-        </div>
-
-        <div class="setting-group">
-          <h3>Yüz Tanıma Motoru</h3>
-          <div class="enroll-summary-box">
-            <div>
-              <strong id="settingsEnrollCount">Kayıtlı örnek: 0</strong>
-              <div class="feedback-line" id="settingsEnrollHint">Sadece sensör verisi cihazda tutulur, fotoğraf saklanmaz.</div>
-            </div>
-            <div class="inline-btns">
-              <button type="button" class="liquid-btn primary-btn" id="btnSettingsStartEnroll">5 Adımlı Kayıt</button>
-              <button type="button" class="liquid-btn" id="btnSettingsAddSample">+ Ek Örnek</button>
-              <button type="button" class="liquid-btn" id="btnSettingsClearEnroll">Sil</button>
-            </div>
-          </div>
-
-          <label class="field-row">
-            <span>Algılama Modu</span>
-            <select id="detectModeSelect">
-              <option value="strict">Kimlik Doğrulama (Sadece Ben)</option>
-              <option value="presence">Hızlı Varlık Algılama (Herkes)</option>
+            <span>Cam Efekti</span>
+            <select id="glassModeSelect">
+              <option value="lite">Hafif Cam (Android 7 Hızlı)</option>
+              <option value="blur">Gerçek Bulanıklık (Blur)</option>
             </select>
-          </label>
-          <label class="field-row">
-            <span>Doğrulama Eşiği: <strong id="thresholdVal">%70</strong></span>
-            <input type="range" id="thresholdRange" min="45" max="92" value="70">
-          </label>
-          <label class="field-row">
-            <span>Giriş Hassasiyeti: <strong id="sensitivityVal">6</strong></span>
-            <input type="range" id="sensitivityRange" min="1" max="10" value="6">
-          </label>
-          <label class="field-row">
-            <span>Tekrar Bekleme (sn): <strong id="cooldownVal">22</strong></span>
-            <input type="range" id="cooldownRange" min="10" max="120" value="22">
           </label>
         </div>
 
@@ -402,7 +359,6 @@
     </div>
   </div>
 
-  <script src="vision.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
