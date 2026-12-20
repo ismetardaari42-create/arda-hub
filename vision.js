@@ -24,10 +24,10 @@ window.VisionEngine = (function () {
   var prevSmall = null;
 
   var config = {
-    mode: 'strict',      // 'strict' (Kimlik Doğrulama) veya 'presence' (Hızlı Varlık)
-    threshold: 70,       // %45 - %92 arası doğrulama eşiği
-    sensitivity: 6,      // 1 - 10 arası giriş hassasiyeti
-    cooldownSec: 22      // İki karşılama arası bekleme süresi
+    mode: 'strict',
+    threshold: 70,
+    sensitivity: 6,
+    cooldownSec: 22
   };
 
   var faceBank = loadBank();
@@ -155,7 +155,6 @@ window.VisionEngine = (function () {
     onLiveCb({ score: 0, faceFound: false, state: 'idle' });
   }
 
-  // Sıfır ortalama ve birim norm (Pearson korelasyonuna hazır)
   function normalizeZeroMeanUnit(vec) {
     var n = vec.length;
     var sum = 0;
@@ -188,13 +187,11 @@ window.VisionEngine = (function () {
     return sum;
   }
 
-  // Kareden yüz tespiti, kalite puanı ve descriptor çıkarma
   function inspectCurrentFrame(forEnrollment) {
     if (!running || !videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
       return { ok: false, faceFound: false, quality: 0, message: 'Kamera hazırlanıyor...' };
     }
 
-    // Aynalayarak çiz (önizleme ile sağ/sol birebir uyuşsun)
     workCtx.save();
     workCtx.scale(-1, 1);
     workCtx.drawImage(videoEl, -WORK_W, 0, WORK_W, WORK_H);
@@ -242,7 +239,6 @@ window.VisionEngine = (function () {
           crSum += cr;
         }
 
-        // Rehber oval içi ışık ve yüz yoğunluğu
         var nx = (x - WORK_W * 0.5) / (WORK_W * 0.29);
         var ny = (y - WORK_H * 0.5) / (WORK_H * 0.38);
         if (nx * nx + ny * ny <= 1) {
@@ -279,7 +275,6 @@ window.VisionEngine = (function () {
       return { ok: false, faceFound: false, quality: Math.round(Math.min(40, ovalSkinRatio * 140)), motionRatio: motionRatio, message: 'Yüzünü çerçevenin içine yerleştir.' };
     }
 
-    // Boyun/el gürültüsünü azaltmak için kırpılmış centroid
     var sumX = 0, sumY = 0, i;
     for (i = 0; i < skinX.length; i++) {
       sumX += skinX[i];
@@ -310,12 +305,10 @@ window.VisionEngine = (function () {
     var side = Math.round(Math.max(stdX * 4.4, stdY * 3.8));
     side = Math.max(46, Math.min(106, side));
     var cropX = Math.round(cx - side / 2);
-    // Boyun etkisi için merkezi hafif yukarı al
     var cropY = Math.round(cy - side * 0.54);
     cropX = Math.max(0, Math.min(WORK_W - side, cropX));
     cropY = Math.max(0, Math.min(WORK_H - side, cropY));
 
-    // Kırpılan yüzü 36x36 kanvasa çiz ve normalize et
     descCtx.drawImage(workCanvas, cropX, cropY, side, side, 0, 0, DESC_SIZE, DESC_SIZE);
     var dImg = descCtx.getImageData(0, 0, DESC_SIZE, DESC_SIZE).data;
     var nPix = DESC_SIZE * DESC_SIZE;
@@ -344,14 +337,12 @@ window.VisionEngine = (function () {
       };
     }
 
-    // Kontrast dengeleme (ışık değişimlerine dayanıklılık için)
     var gray = new Array(nPix);
     for (i = 0; i < nPix; i++) {
       var normVal = ((grayRaw[i] - gMean) / (gStd * 2.2)) * 127 + 128;
       gray[i] = Math.max(0, Math.min(255, normVal));
     }
 
-    // 1) Sobel Kenar Yönelim Haritası (6x6 hücre x 4 yön = 144 özellik)
     var edges = new Array(144);
     for (i = 0; i < 144; i++) edges[i] = 0;
 
@@ -389,7 +380,6 @@ window.VisionEngine = (function () {
       edges[i] = Math.sqrt(edges[i]);
     }
 
-    // 2) Normalize Parlaklık Haritası (12x12 = 144 blok)
     var luma = new Array(144);
     for (var by = 0; by < 12; by++) {
       for (var bx = 0; bx < 12; bx++) {
@@ -451,7 +441,6 @@ window.VisionEngine = (function () {
     return Math.round(scores[0] * 0.65 + scores[1] * 0.35);
   }
 
-  // Kayıt sihirbazı: örnek kaydetme
   function captureSample(resetFirst) {
     var res = inspectCurrentFrame(true);
     if (!res.ok || !res.descriptor) {
@@ -473,7 +462,6 @@ window.VisionEngine = (function () {
     };
   }
 
-  // Kayıtlı örneklerin kendi iç tutarlılığı ve önerilen eşik
   function evaluateBankQuality() {
     if (faceBank.length < 2) {
       return { consistency: 75, recommended: 68 };
@@ -515,7 +503,6 @@ window.VisionEngine = (function () {
       matchScore = scoreAgainstBank(res.descriptor);
     }
 
-    // Canlı geri bildirim
     onLiveCb({
       score: matchScore,
       faceFound: res.faceFound,
@@ -549,7 +536,6 @@ window.VisionEngine = (function () {
           onStatusCb('active', 'Kamera aktif • Yüz bekleniyor');
         }
       } else {
-        // Hızlı varlık modu (kayıt yoksa veya presence seçiliyse)
         if (isPresent && res.motionRatio > minMotion * 0.7) {
           confirmStreak++;
           if (confirmStreak >= 2) {

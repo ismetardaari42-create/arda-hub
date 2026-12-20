@@ -6,13 +6,16 @@
   <meta name="theme-color" content="#050506">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Arda Home</title>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="theme-dark">
 
-  <!-- Akışkan siyah-beyaz Liquid Glass arka plan katmanı -->
+  <!-- Akışkan siyah-beyaz Liquid Glass arka plan -->
   <div class="liquid-backdrop" aria-hidden="true">
     <div class="liquid-orb orb-a"></div>
     <div class="liquid-orb orb-b"></div>
@@ -27,6 +30,9 @@
     <div class="glass-pill top-actions">
       <button type="button" class="pill-btn" id="btnToggleEdit" title="Düzenle">Düzenle</button>
       <button type="button" class="pill-icon" id="btnToggleTheme" title="Siyah / Beyaz Tema">&#9680;</button>
+      <button type="button" class="pill-icon" id="btnFullscreen" title="Tam Ekran" aria-label="Tam Ekran">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
       <button type="button" class="pill-icon" id="btnOpenSettings" title="Ayarlar">&#9881;</button>
     </div>
   </header>
@@ -68,7 +74,7 @@
           </div>
         </article>
 
-        <!-- 3. Okul Modu (Apple Home Aktif/Pasif Kartı) -->
+        <!-- 3. Okul Modu -->
         <article class="glass-tile widget-school clickable-tile" id="schoolTileCard" data-widget="school" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">

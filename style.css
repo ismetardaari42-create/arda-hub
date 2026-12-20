@@ -76,7 +76,7 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Akışkan monokrom arka plan (Liquid Glass kırılmasını belirginleştirir) */
+/* Akışkan monokrom arka plan */
 .liquid-backdrop {
   position: fixed;
   top: 0;
@@ -211,11 +211,6 @@ html, body {
   background: var(--btn-bg);
 }
 
-.pill-btn.active-edit {
-  background: var(--btn-primary-bg);
-  color: var(--btn-primary-text);
-}
-
 .pill-icon {
   width: 34px;
   height: 34px;
@@ -224,6 +219,12 @@ html, body {
   align-items: center;
   justify-content: center;
   background: var(--btn-bg);
+}
+
+.pill-btn.active-edit,
+.pill-icon.active-edit {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .pill-btn:active, .pill-icon:active, .page-tab:active, .liquid-btn:active {
@@ -317,7 +318,7 @@ body.editing .page {
   grid-column: span 1;
 }
 
-/* Apple Home Aktif (Beyaz/Siyah ters kontrast) Kart */
+/* Apple Home Aktif (Kontrast) Kart */
 .glass-tile.tile-active {
   background: var(--active-tile-bg);
   color: var(--active-tile-text);
@@ -853,7 +854,7 @@ body.editing .page {
   color: var(--text-muted);
 }
 
-/* Düzenleme Modu (Sürükle / Sırala / Boyutlandır / Kaldır) */
+/* Düzenleme Modu */
 .tile-edit-controls {
   display: none;
   position: absolute;

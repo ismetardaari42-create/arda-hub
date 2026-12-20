@@ -11,14 +11,14 @@
   ];
 
   var WIDGET_META = {
-    greeting:     { title: 'Akıllı Karşılama', desc: 'Vakte göre dönen mesajlar', defaultSize: 2 },
-    clock:        { title: 'Saat & Tarih',     desc: 'Büyük siyah-beyaz saat kartı', defaultSize: 1 },
-    school:       { title: 'Okul Modu',        desc: 'Tek dokunuşla Okuldayım / Evdeyim', defaultSize: 1 },
-    camera:       { title: 'Kamera & Yüz Kilidi', desc: 'Canlı önizleme ve benzerlik çubuğu', defaultSize: 2 },
-    status:       { title: 'Kimlik Özeti',     desc: 'Eşik, mod ve son giriş saati', defaultSize: 1 },
-    period:       { title: 'Vakit Çizelgesi',  desc: 'Sabah / Öğle / Akşam / Gece akışı', defaultSize: 1 },
-    miniCalendar: { title: 'Mini Takvim',      desc: 'Aylık görünüm ve not işaretleri', defaultSize: 2 },
-    quickNote:    { title: 'Hızlı Not',        desc: 'Otomatik kaydedilen kısa not alanı', defaultSize: 2 }
+    greeting:     { title: 'Akıllı Karşılama',    desc: 'Vakte göre dönen mesajlar',           defaultSize: 2 },
+    clock:        { title: 'Saat & Tarih',        desc: 'Büyük siyah-beyaz saat kartı',        defaultSize: 1 },
+    school:       { title: 'Okul Modu',           desc: 'Tek dokunuşla Okuldayım / Evdeyim',   defaultSize: 1 },
+    camera:       { title: 'Kamera & Yüz Kilidi', desc: 'Canlı önizleme ve benzerlik çubuğu',  defaultSize: 2 },
+    status:       { title: 'Kimlik Özeti',        desc: 'Eşik, mod ve son giriş saati',        defaultSize: 1 },
+    period:       { title: 'Vakit Çizelgesi',     desc: 'Sabah / Öğle / Akşam / Gece akışı',   defaultSize: 1 },
+    miniCalendar: { title: 'Mini Takvim',         desc: 'Aylık görünüm ve not işaretleri',     defaultSize: 2 },
+    quickNote:    { title: 'Hızlı Not',           desc: 'Otomatik kaydedilen kısa not alanı',  defaultSize: 2 }
   };
 
   var PAGE_META = {
@@ -78,6 +78,12 @@
       pageClock: true
     }
   };
+
+  function safePromise(p) {
+    if (p && typeof p.catch === 'function') {
+      p.catch(function () {});
+    }
+  }
 
   function clone(obj) {
     return JSON.parse(JSON.stringify(obj));
@@ -144,7 +150,7 @@
         for (k in base.pageVisible) {
           if (typeof s.pageVisible[k] === 'boolean') base.pageVisible[k] = s.pageVisible[k];
         }
-        base.pageVisible.pageHome = true; // Ana sayfa her zaman açık kalır
+        base.pageVisible.pageHome = true;
       }
     } catch (e) {}
     return base;
@@ -164,7 +170,6 @@
     return y + '-' + (m + 1) + '-' + d;
   }
 
-  // Vakit algılama kuralları
   function getGreetingInfo(now) {
     var h = now.getHours();
     var name = (settings.userName || 'Arda').trim() || 'Arda';
@@ -186,7 +191,6 @@
     return { phrase: 'İyi geceler ' + name, pill: 'GECE', slot: 'gece', next: 'Günaydın (05:00)' };
   }
 
-  // Uygulama Durumu
   var settings = loadSettings();
   var nowRef = new Date();
   var viewYear = nowRef.getFullYear();
@@ -198,13 +202,11 @@
   var isEditing = false;
   var draggedWidgetId = null;
 
-  // Yüz Kayıt Sihirbazı Durumu
   var enrollActive = false;
   var enrollExtraMode = false;
   var enrollStepIdx = 0;
   var enrollMonitorTimer = null;
 
-  // DOM Referansları
   var elGrid = document.getElementById('dashboardGrid');
   var elPagesContainer = document.getElementById('pagesContainer');
   var elPageTabs = document.getElementById('pageTabs');
@@ -216,6 +218,7 @@
   var elCamMatchFill = document.getElementById('camMatchFill');
   var elCamMatchText = document.getElementById('camMatchText');
   var elBtnQuickCam = document.getElementById('btnQuickCam');
+  var elBtnFullscreen = document.getElementById('btnFullscreen');
   var elSchoolTileCard = document.getElementById('schoolTileCard');
   var elSchoolTileState = document.getElementById('schoolTileState');
   var elSchoolTileSub = document.getElementById('schoolTileSub');
@@ -229,7 +232,6 @@
   var elEnrollModal = document.getElementById('enrollModal');
   var elEnrollVideoSlot = document.getElementById('enrollVideoSlot');
 
-  // Tema Uygula
   function applyTheme() {
     document.body.classList.remove('theme-dark', 'theme-light');
     document.body.classList.add(settings.theme === 'light' ? 'theme-light' : 'theme-dark');
@@ -237,7 +239,18 @@
     if (themeSelect) themeSelect.value = settings.theme;
   }
 
-  // Saat & Tarih & Vakit Çizelgesi
+  function updateFullscreenBtn() {
+    if (!elBtnFullscreen) return;
+    var isFs = document.fullscreenElement || document.webkitFullscreenElement;
+    if (isFs) {
+      elBtnFullscreen.classList.add('active-edit');
+      elBtnFullscreen.title = 'Tam Ekrandan Çık';
+    } else {
+      elBtnFullscreen.classList.remove('active-edit');
+      elBtnFullscreen.title = 'Tam Ekran';
+    }
+  }
+
   function updateClock() {
     var now = new Date();
     var tStr = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
@@ -255,7 +268,6 @@
     document.getElementById('schoolClock').textContent = tStr;
     document.getElementById('schoolDate').textContent = fullDate;
 
-    // Vakit çizelgesi
     document.getElementById('periodCurrentLabel').textContent = info.pill.charAt(0) + info.pill.slice(1).toLowerCase();
     document.getElementById('periodNextLabel').textContent = 'Sonraki: ' + info.next;
     var slots = document.querySelectorAll('#periodTrack span');
@@ -270,7 +282,6 @@
     }
   }
 
-  // Dönen Akıllı Selamlama
   function rotateAmbientGreeting() {
     var now = new Date();
     var info = getGreetingInfo(now);
@@ -297,7 +308,6 @@
     }, 400);
   }
 
-  // Karşılama Overlay
   function showWelcome(meta) {
     if (settings.schoolMode || enrollActive) return;
     var now = new Date();
@@ -338,7 +348,6 @@
     }, dur * 1000);
   }
 
-  // Sistem / Kimlik Kartını Güncelle
   function updateStatusTile() {
     var modeText = (settings.detectMode === 'strict' && VisionEngine.getSampleCount() > 0)
       ? 'Kimlik Doğrulama'
@@ -354,7 +363,6 @@
       : 'Sadece sayısal özellik vektörü saklanır; fotoğraf kaydedilmez.';
   }
 
-  // Okul Modu
   function applySchoolMode(on) {
     settings.schoolMode = on;
     saveSettings();
@@ -374,7 +382,6 @@
     }
   }
 
-  // Takvim
   function renderCalendar(year, month, gridEl, titleEl, isMini) {
     titleEl.textContent = MONTHS_TR[month] + ' ' + year;
     gridEl.innerHTML = '';
@@ -416,7 +423,7 @@
   }
 
   function loadDayNote(d, m, y) {
-    document.getElementById('selectedDateLabel').textContent = (d + ' ' + MONTHS_TR[m] + ' ' + y + ' NOTU').toUpperCase();
+    document.getElementById('selectedDateLabel').textContent = d + ' ' + MONTHS_TR[m] + ' ' + y + ' Notu';
     document.getElementById('dayNoteInput').value = settings.dayNotes[selectedDateKey] || '';
     document.getElementById('dayNoteStatus').textContent = '';
   }
@@ -427,7 +434,6 @@
     renderCalendar(viewYear, viewMonth, document.getElementById('calGrid'), document.getElementById('calTitle'), false);
   }
 
-  // Widget Sıralama, Boyutlandırma ve Görünürlük Uygulama
   function applyWidgetsLayout() {
     var hiddenCount = 0;
     for (var i = 0; i < settings.widgetOrder.length; i++) {
@@ -514,7 +520,6 @@
   }
 
   function moveWidget(id, delta) {
-    // Sadece görünür olanlar arasında kaydır ki dokunuşta hemen yer değiştirsin
     var order = settings.widgetOrder;
     var idx = order.indexOf(id);
     if (idx === -1) return;
@@ -624,7 +629,6 @@
     }
   }
 
-  // Sayfa Sıralama & Üst Sekmeler
   function getVisiblePages() {
     var out = [];
     for (var i = 0; i < settings.pageOrder.length; i++) {
@@ -755,7 +759,6 @@
     }
   }
 
-  // Yüz Kayıt Sihirbazı
   function openEnrollWizard(isExtraSample) {
     enrollActive = true;
     enrollExtraMode = !!isExtraSample;
@@ -766,7 +769,6 @@
     document.getElementById('enrollResultPanel').classList.add('hidden-block');
     elEnrollModal.classList.add('open');
 
-    // Aynı video akışını kayıt çerçevesine taşı (ikinci kamera açmaya gerek kalmaz)
     elEnrollVideoSlot.appendChild(elCameraVideo);
     VisionEngine.ensurePlaying();
 
@@ -863,7 +865,6 @@
     updateEnrollStepUI();
   }
 
-  // Ayar Kontrollerini Doldur
   function syncSettingsUI() {
     document.getElementById('userNameInput').value = settings.userName;
     document.getElementById('themeSelect').value = settings.theme;
@@ -879,7 +880,6 @@
     updateStatusTile();
   }
 
-  // Tüm Olayları Bağla
   function bindEvents() {
     document.getElementById('btnToggleEdit').addEventListener('click', function () {
       setEditMode(!isEditing);
@@ -901,6 +901,23 @@
       applyTheme();
     });
 
+    if (elBtnFullscreen) {
+      elBtnFullscreen.addEventListener('click', function () {
+        var doc = document;
+        var el = doc.documentElement;
+        var isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+        if (!isFs) {
+          if (el.requestFullscreen) safePromise(el.requestFullscreen());
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (doc.exitFullscreen) safePromise(doc.exitFullscreen());
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        }
+      });
+      document.addEventListener('fullscreenchange', updateFullscreenBtn);
+      document.addEventListener('webkitfullscreenchange', updateFullscreenBtn);
+    }
+
     document.getElementById('btnOpenSettings').addEventListener('click', function () {
       syncSettingsUI();
       elSettingsModal.classList.add('open');
@@ -909,7 +926,6 @@
       elSettingsModal.classList.remove('open');
     });
 
-    // Dış boşluğa dokununca modalları kapat
     var modals = [elSettingsModal, elWidgetLibModal];
     for (var m = 0; m < modals.length; m++) {
       (function (mod) {
@@ -919,7 +935,6 @@
       })(modals[m]);
     }
 
-    // Sayfa kaydırma senkronu
     var scrollTimer = null;
     elPagesContainer.addEventListener('scroll', function () {
       if (scrollTimer) clearTimeout(scrollTimer);
@@ -927,7 +942,6 @@
     });
     window.addEventListener('resize', updateActiveTab);
 
-    // Okul Modu Kartı
     elSchoolTileCard.addEventListener('click', function () {
       if (isEditing) return;
       applySchoolMode(!settings.schoolMode);
@@ -936,13 +950,11 @@
       applySchoolMode(false);
     });
 
-    // Kamera Hızlı Başlat / Durdur
     elBtnQuickCam.addEventListener('click', function () {
       if (VisionEngine.isRunning()) VisionEngine.stop();
       else VisionEngine.start();
     });
 
-    // Yüz Kayıt Sihirbazı butonları
     document.getElementById('btnOpenEnroll').addEventListener('click', function () {
       openEnrollWizard(false);
     });
@@ -970,7 +982,6 @@
       closeEnrollWizard();
     });
 
-    // Test & Karşılama
     document.getElementById('btnTestWelcome').addEventListener('click', function () {
       showWelcome({ real: false, mode: settings.detectMode, score: settings.threshold + 12 });
     });
@@ -978,7 +989,6 @@
       elWelcomeOverlay.classList.remove('visible');
     });
 
-    // Takvim bağlantıları
     document.getElementById('btnJumpCalendar').addEventListener('click', function () {
       goToPageById('pageCalendar');
     });
@@ -1012,7 +1022,6 @@
       renderAllCalendars();
     });
 
-    // Hızlı not
     var noteTimer = null;
     elQuickNote.addEventListener('input', function () {
       elQuickNoteSaved.textContent = 'YAZILIYOR...';
@@ -1024,7 +1033,6 @@
       }, 320);
     });
 
-    // Ayar inputları
     document.getElementById('userNameInput').addEventListener('input', function (e) {
       settings.userName = e.target.value;
       saveSettings();
@@ -1087,7 +1095,6 @@
     });
   }
 
-  // Motor Başlatma
   VisionEngine.init({
     videoEl: elCameraVideo,
     workCanvas: document.getElementById('visionCanvas'),
@@ -1134,7 +1141,6 @@
     cooldownSec: settings.cooldownSec
   });
 
-  // İlk Kurulum
   applyTheme();
   applyWidgetsLayout();
   applyPagesLayout();
@@ -1154,4 +1160,12 @@
 
   setInterval(updateClock, 1000);
   setInterval(rotateAmbientGreeting, 7000);
+
+  if ('serviceWorker' in navigator) {
+    var regSw = function () {
+      safePromise(navigator.serviceWorker.register('./sw.js'));
+    };
+    if (document.readyState === 'complete') regSw();
+    else window.addEventListener('load', regSw);
+  }
 })();
