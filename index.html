@@ -75,11 +75,27 @@
             <div class="time-line">
               <span class="time-main" id="homeTime">00:00</span><span class="time-sec" id="homeSec">:00</span>
             </div>
-            <div class="date-main" id="homeDate">20 Aralık Pazar</div>
+            <div class="date-main" id="homeDate">22 Aralık Salı</div>
           </div>
         </article>
 
-        <!-- 3. Okul Modu (1x) -->
+        <!-- 3. Ders Modu / Pomodoro + Telefon DND (2x) -->
+        <article class="glass-tile widget-study clickable-tile" id="studyTileCard" data-widget="study" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            </span>
+            <span class="tile-kicker">ODAK &amp; POMODORO</span>
+            <span class="status-chip subtle" id="studyTileChip">25/5</span>
+          </div>
+          <div class="school-tile-body">
+            <div class="tile-title" id="studyTileState">Ders Modu</div>
+            <div class="tile-subtitle" id="studyTileSub">Lütfen rahatsız etmeyin &bull; Saat &amp; Pomodoro başlat</div>
+          </div>
+        </article>
+
+        <!-- 4. Okul Modu (1x) -->
         <article class="glass-tile widget-school clickable-tile" id="schoolTileCard" data-widget="school" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -94,7 +110,7 @@
           </div>
         </article>
 
-        <!-- 4. Uyku Modu (1x) -->
+        <!-- 5. Uyku Modu (1x) -->
         <article class="glass-tile widget-sleep clickable-tile" id="sleepTileCard" data-widget="sleep" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -109,7 +125,79 @@
           </div>
         </article>
 
-        <!-- 5. Pil & Bağlantı (1x) -->
+        <!-- 6. Yapılacaklar / To-Do (2x) -->
+        <article class="glass-tile widget-todo clickable-tile" data-widget="todo" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </span>
+            <span class="tile-kicker">YAPILACAKLAR</span>
+            <span class="status-chip subtle" id="todoCountChip">0/0</span>
+            <button type="button" class="mini-link-btn" id="btnClearDoneTodos" title="Tamamlananları sil">Temizle</button>
+            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="todo-add-row">
+            <input type="text" id="todoInput" maxlength="100" placeholder="Yeni görev ekle...">
+            <button type="button" class="liquid-btn primary-btn" id="btnAddTodo">Ekle</button>
+          </div>
+          <div class="todo-list" id="todoList"></div>
+        </article>
+
+        <!-- 7. Özel Kısayol Kartı (2x) -->
+        <article class="glass-tile widget-shortcuts clickable-tile" data-widget="shortcuts" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </span>
+            <span class="tile-kicker">ÖZEL KISAYOLLAR</span>
+            <button type="button" class="mini-link-btn" id="btnOpenShortcutModal">+ Yönet</button>
+            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="shortcuts-grid" id="shortcutsGrid"></div>
+        </article>
+
+        <!-- 8. Mini Takvim (2x) -->
+        <article class="glass-tile widget-miniCalendar clickable-tile" data-widget="miniCalendar" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </span>
+            <span class="tile-kicker" id="miniCalTitle">ARALIK 2026</span>
+            <button type="button" class="mini-link-btn" id="btnJumpCalendar">Sayfa</button>
+            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <div class="cal-weekdays mini">
+            <span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pa</span>
+          </div>
+          <div class="cal-grid mini" id="miniCalGrid"></div>
+        </article>
+
+        <!-- 9. Hızlı Not (2x) -->
+        <article class="glass-tile widget-quickNote clickable-tile" data-widget="quickNote" data-size="2">
+          <div class="tile-edit-controls"></div>
+          <div class="tile-head">
+            <span class="tile-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            </span>
+            <span class="tile-kicker">HIZLI NOT</span>
+            <span class="status-chip subtle" id="quickNoteSaved">KAYDEDİLDİ</span>
+            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            </button>
+          </div>
+          <textarea id="quickNoteInput" placeholder="Bugün aklında kalması gereken bir not yaz..."></textarea>
+        </article>
+
+        <!-- 10. Pil & Bağlantı (1x) -->
         <article class="glass-tile widget-deviceStatus clickable-tile" data-widget="deviceStatus" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -137,7 +225,7 @@
           </div>
         </article>
 
-        <!-- 6. Vakit Çizelgesi (1x) -->
+        <!-- 11. Vakit Çizelgesi (1x) -->
         <article class="glass-tile widget-period clickable-tile" data-widget="period" data-size="1">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
@@ -162,80 +250,8 @@
           </div>
         </article>
 
-        <!-- 7. Yapılacaklar / To-Do (2x) -->
-        <article class="glass-tile widget-todo clickable-tile" data-widget="todo" data-size="2">
-          <div class="tile-edit-controls"></div>
-          <div class="tile-head">
-            <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            </span>
-            <span class="tile-kicker">YAPILACAKLAR</span>
-            <span class="status-chip subtle" id="todoCountChip">0/0</span>
-            <button type="button" class="mini-link-btn" id="btnClearDoneTodos" title="Tamamlananları sil">Temizle</button>
-            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            </button>
-          </div>
-          <div class="todo-add-row">
-            <input type="text" id="todoInput" maxlength="100" placeholder="Yeni görev ekle...">
-            <button type="button" class="liquid-btn primary-btn" id="btnAddTodo">Ekle</button>
-          </div>
-          <div class="todo-list" id="todoList"></div>
-        </article>
-
-        <!-- 8. Özel Kısayol Kartı (2x) -->
-        <article class="glass-tile widget-shortcuts clickable-tile" data-widget="shortcuts" data-size="2">
-          <div class="tile-edit-controls"></div>
-          <div class="tile-head">
-            <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            </span>
-            <span class="tile-kicker">ÖZEL KISAYOLLAR</span>
-            <button type="button" class="mini-link-btn" id="btnOpenShortcutModal">+ Yönet</button>
-            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            </button>
-          </div>
-          <div class="shortcuts-grid" id="shortcutsGrid"></div>
-        </article>
-
-        <!-- 9. Mini Takvim (2x) -->
-        <article class="glass-tile widget-miniCalendar clickable-tile" data-widget="miniCalendar" data-size="2">
-          <div class="tile-edit-controls"></div>
-          <div class="tile-head">
-            <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-            </span>
-            <span class="tile-kicker" id="miniCalTitle">ARALIK 2026</span>
-            <button type="button" class="mini-link-btn" id="btnJumpCalendar">Sayfa</button>
-            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            </button>
-          </div>
-          <div class="cal-weekdays mini">
-            <span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span><span>Ct</span><span>Pa</span>
-          </div>
-          <div class="cal-grid mini" id="miniCalGrid"></div>
-        </article>
-
-        <!-- 10. Hızlı Not (2x) -->
-        <article class="glass-tile widget-quickNote clickable-tile" data-widget="quickNote" data-size="2">
-          <div class="tile-edit-controls"></div>
-          <div class="tile-head">
-            <span class="tile-icon">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-            </span>
-            <span class="tile-kicker">HIZLI NOT</span>
-            <span class="status-chip subtle" id="quickNoteSaved">KAYDEDİLDİ</span>
-            <button type="button" class="btn-card-zoom" title="Tam ekran aç" aria-label="Tam ekran aç">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
-            </button>
-          </div>
-          <textarea id="quickNoteInput" placeholder="Bugün aklında kalması gereken bir not yaz..."></textarea>
-        </article>
-
-        <!-- 11. Gece Loş Ekran Filtresi (4x ince kontrol şeridi) -->
-        <article class="glass-tile widget-nightFilter clickable-tile" data-widget="nightFilter" data-size="4">
+        <!-- 12. Gece Loş Ekran Filtresi (2x) -->
+        <article class="glass-tile widget-nightFilter clickable-tile" data-widget="nightFilter" data-size="2">
           <div class="tile-edit-controls"></div>
           <div class="tile-head">
             <span class="tile-icon">
@@ -303,7 +319,7 @@
           <div class="big-time-line">
             <span class="big-time" id="bigTime">00:00</span><span class="big-sec" id="bigSec">:00</span>
           </div>
-          <div class="big-date" id="bigDate">20 Aralık 2026 Pazar</div>
+          <div class="big-date" id="bigDate">22 Aralık 2026 Salı</div>
         </div>
       </div>
     </section>
@@ -327,6 +343,50 @@
       </div>
     </div>
     <div class="widget-zoom-host" id="widgetZoomHost"></div>
+  </div>
+
+  <!-- DERS MODU EKRANI (Lütfen Rahatsız Etmeyin + Canlı Saat + Pomodoro) -->
+  <div class="eco-overlay study-overlay" id="studyOverlay">
+    <div class="eco-sheet study-sheet" id="studySheet">
+      <div class="study-top-meta">
+        <div class="eco-chip study-chip" id="studyPhaseChip">ODAKLANMA</div>
+        <div class="study-live-clock">
+          <span id="studyClock">00:00:00</span>
+          <span class="study-live-date" id="studyDate">22 Aralık Salı</span>
+        </div>
+      </div>
+
+      <h1 class="study-heading" id="studyHeading">Lütfen Rahatsız Etmeyin</h1>
+      <p class="study-sub" id="studySub">Ders çalışıyorum &bull; Pomodoro aktif</p>
+
+      <div class="pomo-timer" id="studyTimer">25:00</div>
+      <div class="pomo-progress-track">
+        <div class="pomo-progress-fill" id="studyProgressFill"></div>
+      </div>
+
+      <div class="pomo-meta-row">
+        <span id="studyDoneChip">Bugün: 0 tur</span>
+        <span id="studyDndStatus">Telefon DND: Kapalı</span>
+      </div>
+
+      <div class="study-presets" id="studyPresets">
+        <button type="button" class="eco-btn preset-btn active" data-work="25" data-break="5">25 / 5</button>
+        <button type="button" class="eco-btn preset-btn" data-work="40" data-break="10">40 / 10</button>
+        <button type="button" class="eco-btn preset-btn" data-work="50" data-break="10">50 / 10</button>
+      </div>
+
+      <div class="eco-actions study-actions">
+        <button type="button" class="eco-btn eco-btn-main" id="btnStudyPause">Duraklat</button>
+        <button type="button" class="eco-btn" id="btnStudyReset">Sıfırla</button>
+        <button type="button" class="eco-btn" id="btnStudySkip">Molaya Geç</button>
+        <button type="button" class="eco-btn" id="btnStudySound">Ses: Açık</button>
+        <button type="button" class="eco-btn" id="btnStudyDim">Karart: Kapalı</button>
+      </div>
+
+      <div class="study-exit-wrap">
+        <button type="button" class="eco-btn study-exit-btn" id="btnExitStudy">Ders Modunu Kapat</button>
+      </div>
+    </div>
   </div>
 
   <!-- Güç Tasarruflu Okul Modu Ekranı -->
@@ -420,6 +480,43 @@
               <option value="blur">Gerçek Bulanıklık (Blur)</option>
             </select>
           </label>
+        </div>
+
+        <div class="setting-group">
+          <h3>Telefon Rahatsız Etmeyin (DND)</h3>
+          <p class="setting-hint">Bu bilgiler yalnızca tablet hafızasında saklanır, GitHub'a yüklenmez. Gönderilen mesajlar: <strong>DERS_AC</strong> / <strong>DERS_KAPAT</strong>.</p>
+          <label class="field-row">
+            <span>Bağlantı Yöntemi</span>
+            <select id="dndModeSelect">
+              <option value="off">Kapalı</option>
+              <option value="ntfy">ntfy.sh (Samsung Rutinler)</option>
+              <option value="webhook">Özel Webhook (MacroDroid vb.)</option>
+            </select>
+          </label>
+
+          <div id="dndNtfyFields" class="dnd-sub-fields">
+            <label class="field-row column-mobile">
+              <span>Gizli Konu Adı</span>
+              <input type="text" id="dndTopicInput" placeholder="ör. arda-ev-k9x4m2p8">
+            </label>
+          </div>
+
+          <div id="dndWebhookFields" class="dnd-sub-fields">
+            <label class="field-row column-mobile">
+              <span>DND Açma URL</span>
+              <input type="text" id="dndOnUrlInput" placeholder="https://...">
+            </label>
+            <label class="field-row column-mobile">
+              <span>DND Kapatma URL</span>
+              <input type="text" id="dndOffUrlInput" placeholder="https://...">
+            </label>
+          </div>
+
+          <div class="inline-btns dnd-test-row">
+            <button type="button" class="liquid-btn" id="btnTestDndOn">Test: DND Aç</button>
+            <button type="button" class="liquid-btn" id="btnTestDndOff">Test: DND Kapat</button>
+          </div>
+          <div class="feedback-line" id="dndTestFeedback"></div>
         </div>
 
         <div class="setting-group">

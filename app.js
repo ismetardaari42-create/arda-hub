@@ -1,6 +1,6 @@
 (function () {
-  var SETTINGS_KEY = 'ardaHomeSettings_v4';
-  var LEGACY_KEYS = ['ardaHomeSettings_v3', 'ardaHomeSettings_v2'];
+  var SETTINGS_KEY = 'ardaHomeSettings_v5';
+  var LEGACY_KEYS = ['ardaHomeSettings_v4', 'ardaHomeSettings_v3', 'ardaHomeSettings_v2'];
 
   var MONTHS_TR = [
     'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
@@ -14,6 +14,7 @@
   var WIDGET_META = {
     greeting:     { title: 'Akıllı Karşılama',       desc: 'Vakte göre karşılama mesajı' },
     clock:        { title: 'Saat & Saniye',          desc: 'Saniyeli büyük saat ve tarih kartı' },
+    study:        { title: 'Ders Modu (Pomodoro)',   desc: 'Rahatsız etmeyin, saat, Pomodoro & telefon DND' },
     school:       { title: 'Okul Modu',              desc: 'Güç tasarruflu siyah ekran modu' },
     sleep:        { title: 'Uyku Modu',              desc: 'Kısık gece başucu saati' },
     deviceStatus: { title: 'Pil & Bağlantı',         desc: 'Batarya yüzdesi ve internet durumu' },
@@ -33,10 +34,10 @@
 
   var DEFAULT_WIDGET_ORDER = [
     'greeting', 'clock',
-    'school', 'sleep', 'deviceStatus', 'period',
+    'study', 'school', 'sleep',
     'todo', 'shortcuts',
     'miniCalendar', 'quickNote',
-    'nightFilter'
+    'deviceStatus', 'period', 'nightFilter'
   ];
 
   var DEFAULT_PAGE_ORDER = ['pageHome', 'pageCalendar', 'pageClock'];
@@ -50,6 +51,21 @@
     userName: 'Arda',
     theme: 'dark',
     glassMode: 'lite',
+    studyMode: false,
+    studyPhase: 'work',
+    studyRunning: false,
+    studyRemainingSec: 25 * 60,
+    studyEndAt: 0,
+    pomoWorkMin: 25,
+    pomoBreakMin: 5,
+    studySound: true,
+    studyDim: false,
+    studyDoneToday: 0,
+    studyDoneDate: '',
+    dndMode: 'off',
+    dndTopic: '',
+    dndOnUrl: '',
+    dndOffUrl: '',
     schoolMode: false,
     schoolSince: '',
     schoolDim: false,
@@ -69,6 +85,7 @@
     widgetVisible: {
       greeting: true,
       clock: true,
+      study: true,
       school: true,
       sleep: true,
       deviceStatus: true,
@@ -82,6 +99,7 @@
     widgetSize: {
       greeting: 2,
       clock: 2,
+      study: 2,
       school: 1,
       sleep: 1,
       deviceStatus: 1,
@@ -90,7 +108,7 @@
       shortcuts: 2,
       miniCalendar: 2,
       quickNote: 2,
-      nightFilter: 4
+      nightFilter: 2
     },
     pageOrder: DEFAULT_PAGE_ORDER.slice(),
     pageVisible: {
@@ -118,8 +136,20 @@
     return n < 10 ? '0' + n : '' + n;
   }
 
+  function formatMmSs(totalSec) {
+    var s = Math.max(0, Math.floor(totalSec));
+    var m = Math.floor(s / 60);
+    var r = s % 60;
+    return pad2(m) + ':' + pad2(r);
+  }
+
   function getDateKey(y, m, d) {
     return y + '-' + (m + 1) + '-' + d;
+  }
+
+  function getTodayKey() {
+    var n = new Date();
+    return getDateKey(n.getFullYear(), n.getMonth(), n.getDate());
   }
 
   function hasClass(el, cls) {
@@ -168,6 +198,13 @@
     return val;
   }
 
+  function extractNtfyTopic(raw) {
+    var v = (raw || '').trim();
+    v = v.replace(/^https?:\/\/ntfy\.sh\//i, '');
+    v = v.replace(/^\/+/, '').split(/[/?#]/)[0];
+    return v;
+  }
+
   function loadSettings() {
     var base = clone(DEFAULT_SETTINGS);
     try {
@@ -193,6 +230,22 @@
                 base.nightFilter.tone = oldS.nightFilter.tone;
               }
             }
+            if (oldS.pageOrder && oldS.pageOrder.length) {
+              var po = [];
+              for (var pi = 0; pi < oldS.pageOrder.length; pi++) {
+                if (PAGE_META[oldS.pageOrder[pi]] && po.indexOf(oldS.pageOrder[pi]) === -1) po.push(oldS.pageOrder[pi]);
+              }
+              for (pi = 0; pi < DEFAULT_PAGE_ORDER.length; pi++) {
+                if (po.indexOf(DEFAULT_PAGE_ORDER[pi]) === -1) po.push(DEFAULT_PAGE_ORDER[pi]);
+              }
+              base.pageOrder = po;
+            }
+            if (oldS.pageVisible) {
+              for (var pk in base.pageVisible) {
+                if (typeof oldS.pageVisible[pk] === 'boolean') base.pageVisible[pk] = oldS.pageVisible[pk];
+              }
+              base.pageVisible.pageHome = true;
+            }
             break;
           }
         }
@@ -203,13 +256,37 @@
       if (typeof s.userName === 'string') base.userName = s.userName;
       if (s.theme === 'dark' || s.theme === 'light') base.theme = s.theme;
       if (s.glassMode === 'lite' || s.glassMode === 'blur') base.glassMode = s.glassMode;
+
+      if (typeof s.studyMode === 'boolean') base.studyMode = s.studyMode;
+      if (s.studyPhase === 'work' || s.studyPhase === 'break') base.studyPhase = s.studyPhase;
+      if (typeof s.studyRunning === 'boolean') base.studyRunning = s.studyRunning;
+      if (typeof s.studyRemainingSec === 'number' && s.studyRemainingSec >= 0) base.studyRemainingSec = s.studyRemainingSec;
+      if (typeof s.studyEndAt === 'number' && s.studyEndAt >= 0) base.studyEndAt = s.studyEndAt;
+      if (typeof s.pomoWorkMin === 'number' && s.pomoWorkMin >= 1) base.pomoWorkMin = s.pomoWorkMin;
+      if (typeof s.pomoBreakMin === 'number' && s.pomoBreakMin >= 1) base.pomoBreakMin = s.pomoBreakMin;
+      if (typeof s.studySound === 'boolean') base.studySound = s.studySound;
+      if (typeof s.studyDim === 'boolean') base.studyDim = s.studyDim;
+      if (typeof s.studyDoneToday === 'number' && s.studyDoneToday >= 0) base.studyDoneToday = s.studyDoneToday;
+      if (typeof s.studyDoneDate === 'string') base.studyDoneDate = s.studyDoneDate;
+
+      if (s.dndMode === 'off' || s.dndMode === 'ntfy' || s.dndMode === 'webhook') base.dndMode = s.dndMode;
+      if (typeof s.dndTopic === 'string') base.dndTopic = s.dndTopic;
+      if (typeof s.dndOnUrl === 'string') base.dndOnUrl = s.dndOnUrl;
+      if (typeof s.dndOffUrl === 'string') base.dndOffUrl = s.dndOffUrl;
+
       if (typeof s.schoolMode === 'boolean') base.schoolMode = s.schoolMode;
       if (typeof s.schoolSince === 'string') base.schoolSince = s.schoolSince;
       if (typeof s.schoolDim === 'boolean') base.schoolDim = s.schoolDim;
       if (typeof s.sleepMode === 'boolean') base.sleepMode = s.sleepMode;
       if (s.sleepTone === 'white' || s.sleepTone === 'red') base.sleepTone = s.sleepTone;
       if (s.sleepLevel === 'bright' || s.sleepLevel === 'dim' || s.sleepLevel === 'ultra') base.sleepLevel = s.sleepLevel;
-      if (base.sleepMode) base.schoolMode = false;
+
+      if (base.studyMode) {
+        base.schoolMode = false;
+        base.sleepMode = false;
+      } else if (base.sleepMode) {
+        base.schoolMode = false;
+      }
 
       if (typeof s.quickNote === 'string') base.quickNote = s.quickNote;
       if (s.dayNotes && typeof s.dayNotes === 'object') base.dayNotes = s.dayNotes;
@@ -321,6 +398,8 @@
   var ecoMinuteTimeout = null;
   var shiftIdx = 0;
   var lastBatteryLabel = '—';
+  var lastDndStatusText = '';
+  var audioCtx = null;
 
   var elGrid = document.getElementById('dashboardGrid');
   var elPagesContainer = document.getElementById('pagesContainer');
@@ -337,6 +416,8 @@
   var elZoomHost = document.getElementById('widgetZoomHost');
   var elZoomTitle = document.getElementById('zoomTitle');
   var elBtnZoomJumpCalendar = document.getElementById('btnZoomJumpCalendar');
+  var elStudyOverlay = document.getElementById('studyOverlay');
+  var elStudySheet = document.getElementById('studySheet');
   var elSchoolOverlay = document.getElementById('schoolOverlay');
   var elSchoolSheet = document.getElementById('schoolSheet');
   var elSleepOverlay = document.getElementById('sleepOverlay');
@@ -344,6 +425,120 @@
 
   var elHomeSec = document.getElementById('homeSec');
   var elBigSec = document.getElementById('bigSec');
+
+  /* Hafif Zil Sesi (Web Audio API - dosya gerektirmez) */
+  function unlockAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended' && audioCtx.resume) {
+        safePromise(audioCtx.resume());
+      }
+    } catch (e) {}
+  }
+
+  function playStudyChime() {
+    if (!settings.studySound) return;
+    try {
+      unlockAudio();
+      if (!audioCtx) return;
+      var t = audioCtx.currentTime;
+      var freqs = settings.studyPhase === 'break' ? [523.25, 659.25] : [659.25, 523.25];
+      for (var i = 0; i < freqs.length; i++) {
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freqs[i];
+        gain.gain.setValueAtTime(0.001, t + i * 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.14, t + i * 0.22 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.22 + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t + i * 0.22);
+        osc.stop(t + i * 0.22 + 0.45);
+      }
+    } catch (e) {}
+  }
+
+  /* Telefon DND Sinyal Köprüsü (ntfy.sh / Webhook) */
+  function sendHttpSimple(method, url, bodyText, onDone) {
+    if (window.fetch) {
+      var opts = { method: method, mode: 'no-cors', cache: 'no-store' };
+      if (method === 'POST' && typeof bodyText === 'string') {
+        opts.body = bodyText;
+      }
+      window.fetch(url, opts).then(function () {
+        if (onDone) onDone(true);
+      }, function () {
+        if (onDone) onDone(false);
+      });
+      return;
+    }
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open(method, url, true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4 && onDone) onDone(true);
+      };
+      xhr.onerror = function () {
+        if (onDone) onDone(false);
+      };
+      xhr.send(method === 'POST' ? bodyText : null);
+    } catch (e) {
+      if (onDone) onDone(false);
+    }
+  }
+
+  function sendDndSignal(action, callback) {
+    var isOn = (action === 'on');
+    var msg = isOn ? 'DERS_AC' : 'DERS_KAPAT';
+
+    if (settings.dndMode === 'off') {
+      lastDndStatusText = 'Kapalı (Ayarlanmadı)';
+      if (callback) callback(false, 'Bağlantı yöntemi kapalı.');
+      return;
+    }
+
+    if (settings.dndMode === 'ntfy') {
+      var topic = extractNtfyTopic(settings.dndTopic);
+      if (!topic) {
+        lastDndStatusText = 'Konu adı eksik';
+        if (callback) callback(false, 'ntfy gizli konu adını gir.');
+        return;
+      }
+      var ntfyUrl = 'https://ntfy.sh/' + encodeURIComponent(topic);
+      sendHttpSimple('POST', ntfyUrl, msg, function (ok) {
+        lastDndStatusText = ok ? (isOn ? 'Aç sinyali gönderildi' : 'Kapat sinyali gönderildi') : 'Gönderim hatası';
+        if (callback) callback(ok, ok ? (msg + ' gönderildi (telefonu kontrol et).') : 'Ağ hatası oluştu.');
+        syncStudyUI();
+      });
+      return;
+    }
+
+    if (settings.dndMode === 'webhook') {
+      var rawUrl = (isOn ? settings.dndOnUrl : settings.dndOffUrl) || '';
+      var hookUrl = rawUrl.trim();
+      if (!hookUrl || (hookUrl.indexOf('http://') !== 0 && hookUrl.indexOf('https://') !== 0)) {
+        lastDndStatusText = 'Webhook URL eksik';
+        if (callback) callback(false, 'Geçerli http/https URL gir.');
+        return;
+      }
+      sendHttpSimple('GET', hookUrl, null, function (ok) {
+        lastDndStatusText = ok ? (isOn ? 'Aç webhook gönderildi' : 'Kapat webhook gönderildi') : 'Gönderim hatası';
+        if (callback) callback(ok, ok ? ('Webhook gönderildi (telefonu kontrol et).') : 'Ağ hatası oluştu.');
+        syncStudyUI();
+      });
+    }
+  }
+
+  function refreshStudyDoneDate() {
+    var todayKey = getTodayKey();
+    if (settings.studyDoneDate !== todayKey) {
+      settings.studyDoneDate = todayKey;
+      settings.studyDoneToday = 0;
+    }
+  }
 
   /* Tema & Cam Performans Modu */
   function applyVisualSettings() {
@@ -411,6 +606,92 @@
     }
   }
 
+  /* Pomodoro Güncellemesi (Date.now() ile sıfır sapma) */
+  function getCurrentPomoTotalSec() {
+    return (settings.studyPhase === 'break' ? settings.pomoBreakMin : settings.pomoWorkMin) * 60;
+  }
+
+  function advancePomodoroIfDue() {
+    if (!settings.studyMode || !settings.studyRunning || !settings.studyEndAt) return;
+    var rem = Math.ceil((settings.studyEndAt - Date.now()) / 1000);
+    if (rem <= 0) {
+      refreshStudyDoneDate();
+      if (settings.studyPhase === 'work') {
+        settings.studyDoneToday++;
+        settings.studyPhase = 'break';
+      } else {
+        settings.studyPhase = 'work';
+      }
+      var nextSec = getCurrentPomoTotalSec();
+      settings.studyRemainingSec = nextSec;
+      settings.studyEndAt = Date.now() + nextSec * 1000;
+      saveSettings();
+      playStudyChime();
+      syncStudyUI();
+    } else {
+      settings.studyRemainingSec = rem;
+      updateStudyTimerDisplay();
+    }
+  }
+
+  function updateStudyTimerDisplay() {
+    var rem = settings.studyRemainingSec;
+    var total = Math.max(1, getCurrentPomoTotalSec());
+    var pct = Math.max(0, Math.min(100, ((total - rem) / total) * 100));
+    document.getElementById('studyTimer').textContent = formatMmSs(rem);
+    document.getElementById('studyProgressFill').style.width = pct + '%';
+  }
+
+  function syncStudyUI() {
+    refreshStudyDoneDate();
+    var presetText = settings.pomoWorkMin + '/' + settings.pomoBreakMin;
+    document.getElementById('studyTileChip').textContent = presetText;
+
+    if (!settings.studyMode) {
+      document.getElementById('studyTileState').textContent = 'Ders Modu';
+      document.getElementById('studyTileSub').textContent = 'Lütfen rahatsız etmeyin • Saat & Pomodoro başlat';
+      return;
+    }
+
+    var isBreak = (settings.studyPhase === 'break');
+    if (isBreak) elStudyOverlay.classList.add('phase-break');
+    else elStudyOverlay.classList.remove('phase-break');
+
+    document.getElementById('studyPhaseChip').textContent = isBreak ? 'KISA MOLA' : 'ODAKLANMA';
+    document.getElementById('studyHeading').textContent = isBreak ? 'Mola Zamanı' : 'Lütfen Rahatsız Etmeyin';
+    document.getElementById('studySub').textContent = isBreak
+      ? 'Biraz dinlen, su iç ve gözlerini uzağa odaklı tut'
+      : 'Ders çalışıyorum • Odaklanma oturumu sürüyor';
+    document.getElementById('btnStudySkip').textContent = isBreak ? 'Derse Geç' : 'Molaya Geç';
+    document.getElementById('btnStudyPause').textContent = settings.studyRunning ? 'Duraklat' : 'Devam Et';
+    document.getElementById('btnStudySound').textContent = settings.studySound ? 'Ses: Açık' : 'Ses: Kapalı';
+    document.getElementById('studyDoneChip').textContent = 'Bugün: ' + settings.studyDoneToday + ' tur';
+
+    var dndText = lastDndStatusText;
+    if (!dndText) {
+      dndText = (settings.dndMode === 'off') ? 'Ayarlanmadı (Ayarlar)' : 'Bağlı (hazır)';
+    }
+    document.getElementById('studyDndStatus').textContent = 'Telefon DND: ' + dndText;
+
+    if (settings.studyDim) {
+      elStudySheet.classList.add('dim-extra');
+      document.getElementById('btnStudyDim').textContent = 'Karart: Açık';
+    } else {
+      elStudySheet.classList.remove('dim-extra');
+      document.getElementById('btnStudyDim').textContent = 'Karart: Kapalı';
+    }
+
+    var pBtns = document.querySelectorAll('#studyPresets .preset-btn');
+    for (var i = 0; i < pBtns.length; i++) {
+      var w = parseInt(pBtns[i].getAttribute('data-work'), 10);
+      var b = parseInt(pBtns[i].getAttribute('data-break'), 10);
+      if (w === settings.pomoWorkMin && b === settings.pomoBreakMin) pBtns[i].classList.add('active');
+      else pBtns[i].classList.remove('active');
+    }
+
+    updateStudyTimerDisplay();
+  }
+
   /* Saat + Saniye */
   function updateMinuteFields(now) {
     var tStr = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
@@ -421,8 +702,9 @@
     document.getElementById('schoolDate').textContent = fullDate;
     document.getElementById('sleepClock').textContent = tStr;
     document.getElementById('sleepDate').textContent = shortDate;
+    document.getElementById('studyDate').textContent = shortDate;
 
-    if (settings.schoolMode || settings.sleepMode) return;
+    if (settings.schoolMode || settings.sleepMode || settings.studyMode) return;
 
     var info = getGreetingInfo(now);
     var todayNote = settings.dayNotes[getDateKey(now.getFullYear(), now.getMonth(), now.getDate())];
@@ -459,7 +741,10 @@
     var now = new Date();
     var minKey = now.getFullYear() + '-' + now.getMonth() + '-' + now.getDate() + '-' + now.getHours() + '-' + now.getMinutes();
 
-    if (!settings.schoolMode && !settings.sleepMode) {
+    if (settings.studyMode) {
+      document.getElementById('studyClock').textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+      advancePomodoroIfDue();
+    } else if (!settings.schoolMode && !settings.sleepMode) {
       var secText = ':' + pad2(now.getSeconds());
       elHomeSec.textContent = secText;
       elBigSec.textContent = secText;
@@ -478,18 +763,9 @@
 
   /* Güç Dostu Zamanlayıcı Yönetimi */
   function stopAllTimers() {
-    if (secTimer) {
-      clearInterval(secTimer);
-      secTimer = null;
-    }
-    if (connTimer) {
-      clearInterval(connTimer);
-      connTimer = null;
-    }
-    if (ecoMinuteTimeout) {
-      clearTimeout(ecoMinuteTimeout);
-      ecoMinuteTimeout = null;
-    }
+    if (secTimer) { clearInterval(secTimer); secTimer = null; }
+    if (connTimer) { clearInterval(connTimer); connTimer = null; }
+    if (ecoMinuteTimeout) { clearTimeout(ecoMinuteTimeout); ecoMinuteTimeout = null; }
   }
 
   function scheduleNextEcoMinute() {
@@ -510,7 +786,10 @@
     stopAllTimers();
     if (document.hidden) return;
 
-    if (settings.schoolMode || settings.sleepMode) {
+    if (settings.studyMode) {
+      updateClock(true);
+      secTimer = setInterval(function () { updateClock(false); }, 1000);
+    } else if (settings.schoolMode || settings.sleepMode) {
       updateClock(true);
       scheduleNextEcoMinute();
     } else {
@@ -520,16 +799,19 @@
     }
   }
 
-  /* Okul & Uyku Modu Görünümleri */
+  /* Mod Görünümleri (Ders / Okul / Uyku) */
   function getCurrentPageIdx() {
     var w = elPagesContainer.clientWidth || 1;
     return Math.round(elPagesContainer.scrollLeft / w);
   }
 
   function syncEcoUI() {
-    var anyPowerSave = settings.schoolMode || settings.sleepMode;
-    if (anyPowerSave) document.body.classList.add('power-save');
+    var anyOverlay = settings.schoolMode || settings.sleepMode || settings.studyMode;
+    if (anyOverlay) document.body.classList.add('power-save');
     else document.body.classList.remove('power-save');
+
+    if (settings.studyMode) elStudyOverlay.classList.add('active');
+    else elStudyOverlay.classList.remove('active');
 
     if (settings.schoolMode) {
       elSchoolOverlay.classList.add('active');
@@ -551,11 +833,8 @@
       elSleepOverlay.classList.remove('tone-white', 'tone-red', 'level-bright', 'level-dim', 'level-ultra');
       elSleepOverlay.classList.add(settings.sleepTone === 'red' ? 'tone-red' : 'tone-white');
       elSleepOverlay.classList.add('level-' + settings.sleepLevel);
-
       document.getElementById('btnSleepTone').textContent = settings.sleepTone === 'red'
-        ? 'Renk: Kırmızı'
-        : 'Renk: Kısık Beyaz';
-
+        ? 'Renk: Kırmızı' : 'Renk: Kısık Beyaz';
       var lvlLabel = 'Kısık';
       if (settings.sleepLevel === 'bright') lvlLabel = 'Normal';
       else if (settings.sleepLevel === 'ultra') lvlLabel = 'Çok Kısık';
@@ -563,10 +842,46 @@
     } else {
       elSleepOverlay.classList.remove('active');
     }
+
+    syncStudyUI();
+  }
+
+  function applyStudyMode(on) {
+    if (on) {
+      unlockAudio();
+      savedPageIdx = getCurrentPageIdx();
+      closeWidgetZoom();
+      setEditMode(false);
+      refreshStudyDoneDate();
+      settings.studyMode = true;
+      settings.schoolMode = false;
+      settings.sleepMode = false;
+      settings.studyPhase = 'work';
+      settings.studyRemainingSec = settings.pomoWorkMin * 60;
+      settings.studyRunning = true;
+      settings.studyEndAt = Date.now() + settings.studyRemainingSec * 1000;
+      lastDndStatusText = (settings.dndMode === 'off') ? 'Ayarlanmadı (Ayarlar)' : 'Gönderiliyor...';
+      saveSettings();
+      syncEcoUI();
+      restartTimers();
+      if (settings.dndMode !== 'off') sendDndSignal('on');
+    } else {
+      settings.studyMode = false;
+      settings.studyRunning = false;
+      settings.studyEndAt = 0;
+      lastDndStatusText = '';
+      saveSettings();
+      if (settings.dndMode !== 'off') sendDndSignal('off');
+      syncEcoUI();
+      restartTimers();
+      updateConnectionStatus();
+      setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
+    }
   }
 
   function applySchoolMode(on) {
     if (on) {
+      if (settings.studyMode && settings.dndMode !== 'off') sendDndSignal('off');
       savedPageIdx = getCurrentPageIdx();
       closeWidgetZoom();
       setEditMode(false);
@@ -574,6 +889,9 @@
       settings.schoolSince = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
       settings.schoolMode = true;
       settings.sleepMode = false;
+      settings.studyMode = false;
+      settings.studyRunning = false;
+      settings.studyEndAt = 0;
     } else {
       settings.schoolMode = false;
       settings.schoolSince = '';
@@ -581,7 +899,7 @@
     saveSettings();
     syncEcoUI();
     restartTimers();
-    if (!on && !settings.sleepMode) {
+    if (!on && !settings.sleepMode && !settings.studyMode) {
       updateConnectionStatus();
       setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
     }
@@ -589,11 +907,15 @@
 
   function applySleepMode(on) {
     if (on) {
+      if (settings.studyMode && settings.dndMode !== 'off') sendDndSignal('off');
       savedPageIdx = getCurrentPageIdx();
       closeWidgetZoom();
       setEditMode(false);
       settings.sleepMode = true;
       settings.schoolMode = false;
+      settings.studyMode = false;
+      settings.studyRunning = false;
+      settings.studyEndAt = 0;
       shiftIdx = 0;
       elSleepSheet.style.transform = 'translate(0px,0px)';
     } else {
@@ -602,16 +924,16 @@
     saveSettings();
     syncEcoUI();
     restartTimers();
-    if (!on && !settings.schoolMode) {
+    if (!on && !settings.schoolMode && !settings.studyMode) {
       updateConnectionStatus();
       setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
     }
   }
 
-  /* Herhangi Bir Widget'ı Tam Ekran Açma / Kapatma */
+  /* Widget Tam Ekran Açma / Kapatma */
   function openWidgetZoom(id) {
-    if (isEditing || settings.schoolMode || settings.sleepMode) return;
-    if (!WIDGET_META[id] || id === 'school' || id === 'sleep') return;
+    if (isEditing || settings.schoolMode || settings.sleepMode || settings.studyMode) return;
+    if (!WIDGET_META[id] || id === 'school' || id === 'sleep' || id === 'study') return;
     if (zoomedWidgetId === id) return;
     if (zoomedWidgetId) closeWidgetZoom();
 
@@ -657,7 +979,7 @@
     elZoomOverlay.setAttribute('aria-hidden', 'true');
     document.body.classList.remove('widget-zoomed');
 
-    if (!settings.schoolMode && !settings.sleepMode) {
+    if (!settings.schoolMode && !settings.sleepMode && !settings.studyMode) {
       setTimeout(function () { goToPageIndex(savedPageIdx); }, 10);
     }
   }
@@ -853,10 +1175,7 @@
   }
 
   function renderBattery(bat) {
-    if (!bat) {
-      renderBatteryUnavailable();
-      return;
-    }
+    if (!bat) { renderBatteryUnavailable(); return; }
     var pct = Math.round(bat.level * 100);
     lastBatteryLabel = '%' + pct + (bat.charging ? ' (Şarjda)' : '');
     document.getElementById('batteryLevelText').textContent = '%' + pct;
@@ -866,10 +1185,7 @@
   }
 
   function initBattery() {
-    if (!navigator.getBattery) {
-      renderBatteryUnavailable();
-      return;
-    }
+    if (!navigator.getBattery) { renderBatteryUnavailable(); return; }
     try {
       var p = navigator.getBattery();
       if (p && typeof p.then === 'function') {
@@ -913,10 +1229,7 @@
       else if (conn.type === 'cellular') label = 'Mobil Veri';
       else if (conn.type === 'ethernet') label = 'Ethernet';
       else if (conn.effectiveType) label = String(conn.effectiveType).toUpperCase();
-
-      if (typeof conn.downlink === 'number' && conn.downlink > 0) {
-        hint = '~' + conn.downlink + ' Mbps';
-      }
+      if (typeof conn.downlink === 'number' && conn.downlink > 0) hint = '~' + conn.downlink + ' Mbps';
     }
     typeEl.textContent = label;
     hintEl.textContent = hint;
@@ -946,9 +1259,7 @@
       if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
         cell.classList.add('today');
       }
-      if (settings.dayNotes[key]) {
-        cell.classList.add('has-note');
-      }
+      if (settings.dayNotes[key]) cell.classList.add('has-note');
       if (!isMini) {
         if (key === selectedDateKey) cell.classList.add('selected');
         (function (d, k) {
@@ -982,7 +1293,6 @@
       var id = settings.widgetOrder[i];
       var node = elGrid.querySelector('[data-widget="' + id + '"]');
       if (!node) continue;
-
       if (zoomedNode !== node) elGrid.appendChild(node);
       node.setAttribute('data-size', String(settings.widgetSize[id] || 1));
 
@@ -996,7 +1306,6 @@
       node.setAttribute('draggable', isEditing ? 'true' : 'false');
       buildEditControls(node, id);
     }
-
     var countBadge = document.getElementById('widgetLibCount');
     countBadge.textContent = hiddenCount > 0 ? '(' + hiddenCount + ' gizli)' : '';
   }
@@ -1011,20 +1320,14 @@
     btnPrev.className = 'edit-chip-btn';
     btnPrev.title = 'Önceki';
     btnPrev.textContent = '←';
-    btnPrev.addEventListener('click', function (e) {
-      e.stopPropagation();
-      moveWidget(id, -1);
-    });
+    btnPrev.addEventListener('click', function (e) { e.stopPropagation(); moveWidget(id, -1); });
 
     var btnNext = document.createElement('button');
     btnNext.type = 'button';
     btnNext.className = 'edit-chip-btn';
     btnNext.title = 'Sonraki';
     btnNext.textContent = '→';
-    btnNext.addEventListener('click', function (e) {
-      e.stopPropagation();
-      moveWidget(id, 1);
-    });
+    btnNext.addEventListener('click', function (e) { e.stopPropagation(); moveWidget(id, 1); });
 
     var curSz = settings.widgetSize[id] || 1;
     var btnSize = document.createElement('button');
@@ -1034,8 +1337,7 @@
     btnSize.textContent = curSz + '×';
     btnSize.addEventListener('click', function (e) {
       e.stopPropagation();
-      var nextSz = curSz === 1 ? 2 : (curSz === 2 ? 4 : 1);
-      settings.widgetSize[id] = nextSz;
+      settings.widgetSize[id] = curSz === 1 ? 2 : (curSz === 2 ? 4 : 1);
       saveSettings();
       applyWidgetsLayout();
     });
@@ -1104,9 +1406,7 @@
           e.preventDefault();
           tile.classList.add('drag-over');
         });
-        tile.addEventListener('dragleave', function () {
-          tile.classList.remove('drag-over');
-        });
+        tile.addEventListener('dragleave', function () { tile.classList.remove('drag-over'); });
         tile.addEventListener('drop', function (e) {
           if (!isEditing) return;
           e.preventDefault();
@@ -1128,12 +1428,10 @@
     isEditing = active;
     if (active) document.body.classList.add('editing');
     else document.body.classList.remove('editing');
-
     var btn = document.getElementById('btnToggleEdit');
     btn.textContent = active ? 'Bitti' : 'Düzenle';
     if (active) btn.classList.add('active-edit');
     else btn.classList.remove('active-edit');
-
     applyWidgetsLayout();
   }
 
@@ -1208,9 +1506,7 @@
       tab.className = 'page-tab';
       tab.textContent = PAGE_META[visible[i]];
       (function (idx) {
-        tab.addEventListener('click', function () {
-          goToPageIndex(idx);
-        });
+        tab.addEventListener('click', function () { goToPageIndex(idx); });
       })(i);
       elPageTabs.appendChild(tab);
     }
@@ -1229,7 +1525,7 @@
   }
 
   function updateActiveTab() {
-    if (settings.schoolMode || settings.sleepMode || zoomedWidgetId) return;
+    if (settings.schoolMode || settings.sleepMode || settings.studyMode || zoomedWidgetId) return;
     var w = elPagesContainer.clientWidth || 1;
     var activeIdx = Math.round(elPagesContainer.scrollLeft / w);
     var tabs = elPageTabs.querySelectorAll('.page-tab');
@@ -1310,23 +1606,42 @@
     }
   }
 
+  function syncDndFieldsVisibility() {
+    var mode = settings.dndMode;
+    var ntfyBox = document.getElementById('dndNtfyFields');
+    var hookBox = document.getElementById('dndWebhookFields');
+    if (mode === 'ntfy') ntfyBox.classList.add('visible');
+    else ntfyBox.classList.remove('visible');
+    if (mode === 'webhook') hookBox.classList.add('visible');
+    else hookBox.classList.remove('visible');
+  }
+
   function syncSettingsUI() {
     document.getElementById('userNameInput').value = settings.userName;
     document.getElementById('themeSelect').value = settings.theme;
     document.getElementById('glassModeSelect').value = settings.glassMode;
+    document.getElementById('dndModeSelect').value = settings.dndMode;
+    document.getElementById('dndTopicInput').value = settings.dndTopic || '';
+    document.getElementById('dndOnUrlInput').value = settings.dndOnUrl || '';
+    document.getElementById('dndOffUrlInput').value = settings.dndOffUrl || '';
+    document.getElementById('dndTestFeedback').textContent = '';
     elQuickNote.value = settings.quickNote || '';
+    syncDndFieldsVisibility();
   }
 
   /* Olay Dinleyicileri */
   function bindEvents() {
-    /* Tek merkezden dokunulan widget'ı tam ekran açma */
     elGrid.addEventListener('click', function (e) {
-      if (isEditing || settings.schoolMode || settings.sleepMode || zoomedWidgetId) return;
+      if (isEditing || settings.schoolMode || settings.sleepMode || settings.studyMode || zoomedWidgetId) return;
       var target = e.target;
       var tile = findAncestorByAttr(target, 'data-widget');
       if (!tile) return;
       var id = tile.getAttribute('data-widget');
 
+      if (id === 'study') {
+        if (!isInteractiveControl(target, tile)) applyStudyMode(true);
+        return;
+      }
       if (id === 'school') {
         if (!isInteractiveControl(target, tile)) applySchoolMode(true);
         return;
@@ -1346,30 +1661,94 @@
       openWidgetZoom(id);
     });
 
+    /* Ders Modu / Pomodoro butonları */
+    document.getElementById('btnStudyPause').addEventListener('click', function () {
+      unlockAudio();
+      if (settings.studyRunning) {
+        if (settings.studyEndAt) {
+          settings.studyRemainingSec = Math.max(1, Math.ceil((settings.studyEndAt - Date.now()) / 1000));
+        }
+        settings.studyRunning = false;
+        settings.studyEndAt = 0;
+      } else {
+        settings.studyRunning = true;
+        settings.studyEndAt = Date.now() + settings.studyRemainingSec * 1000;
+      }
+      saveSettings();
+      syncStudyUI();
+    });
+
+    document.getElementById('btnStudyReset').addEventListener('click', function () {
+      unlockAudio();
+      settings.studyRemainingSec = getCurrentPomoTotalSec();
+      if (settings.studyRunning) settings.studyEndAt = Date.now() + settings.studyRemainingSec * 1000;
+      else settings.studyEndAt = 0;
+      saveSettings();
+      syncStudyUI();
+    });
+
+    document.getElementById('btnStudySkip').addEventListener('click', function () {
+      unlockAudio();
+      settings.studyPhase = (settings.studyPhase === 'work') ? 'break' : 'work';
+      settings.studyRemainingSec = getCurrentPomoTotalSec();
+      if (settings.studyRunning) settings.studyEndAt = Date.now() + settings.studyRemainingSec * 1000;
+      else settings.studyEndAt = 0;
+      saveSettings();
+      syncStudyUI();
+    });
+
+    document.getElementById('btnStudySound').addEventListener('click', function () {
+      settings.studySound = !settings.studySound;
+      saveSettings();
+      if (settings.studySound) unlockAudio();
+      syncStudyUI();
+    });
+
+    document.getElementById('btnStudyDim').addEventListener('click', function () {
+      settings.studyDim = !settings.studyDim;
+      saveSettings();
+      syncStudyUI();
+    });
+
+    document.getElementById('btnExitStudy').addEventListener('click', function () {
+      applyStudyMode(false);
+    });
+
+    document.getElementById('studyPresets').addEventListener('click', function (e) {
+      var btn = findAncestorByClass(e.target, 'preset-btn', this);
+      if (!btn) return;
+      unlockAudio();
+      var w = parseInt(btn.getAttribute('data-work'), 10);
+      var b = parseInt(btn.getAttribute('data-break'), 10);
+      if (!w || !b) return;
+      settings.pomoWorkMin = w;
+      settings.pomoBreakMin = b;
+      settings.studyPhase = 'work';
+      settings.studyRemainingSec = w * 60;
+      settings.studyRunning = true;
+      settings.studyEndAt = Date.now() + settings.studyRemainingSec * 1000;
+      saveSettings();
+      syncStudyUI();
+    });
+
     document.getElementById('btnCloseZoom').addEventListener('click', closeWidgetZoom);
     elBtnZoomJumpCalendar.addEventListener('click', function () {
       closeWidgetZoom();
       goToPageById('pageCalendar');
     });
     elZoomOverlay.addEventListener('click', function (e) {
-      if (e.target === elZoomOverlay || e.target === elZoomHost) {
-        closeWidgetZoom();
-      }
+      if (e.target === elZoomOverlay || e.target === elZoomHost) closeWidgetZoom();
     });
 
     /* Okul & Uyku butonları */
-    document.getElementById('btnReturnHome').addEventListener('click', function () {
-      applySchoolMode(false);
-    });
+    document.getElementById('btnReturnHome').addEventListener('click', function () { applySchoolMode(false); });
     document.getElementById('btnSchoolDim').addEventListener('click', function () {
       settings.schoolDim = !settings.schoolDim;
       saveSettings();
       syncEcoUI();
     });
 
-    document.getElementById('btnWakeUp').addEventListener('click', function () {
-      applySleepMode(false);
-    });
+    document.getElementById('btnWakeUp').addEventListener('click', function () { applySleepMode(false); });
     document.getElementById('btnSleepTone').addEventListener('click', function () {
       settings.sleepTone = (settings.sleepTone === 'red') ? 'white' : 'red';
       saveSettings();
@@ -1384,12 +1763,8 @@
     });
 
     /* Düzenleme & Üst Bar */
-    document.getElementById('btnToggleEdit').addEventListener('click', function () {
-      setEditMode(!isEditing);
-    });
-    document.getElementById('btnFinishEdit').addEventListener('click', function () {
-      setEditMode(false);
-    });
+    document.getElementById('btnToggleEdit').addEventListener('click', function () { setEditMode(!isEditing); });
+    document.getElementById('btnFinishEdit').addEventListener('click', function () { setEditMode(false); });
     document.getElementById('btnOpenWidgetLib').addEventListener('click', function () {
       renderWidgetLibrary();
       elWidgetLibModal.classList.add('open');
@@ -1500,9 +1875,7 @@
     });
 
     /* Takvim */
-    document.getElementById('btnJumpCalendar').addEventListener('click', function () {
-      goToPageById('pageCalendar');
-    });
+    document.getElementById('btnJumpCalendar').addEventListener('click', function () { goToPageById('pageCalendar'); });
     document.getElementById('calPrev').addEventListener('click', function () {
       viewMonth--;
       if (viewMonth < 0) { viewMonth = 11; viewYear--; }
@@ -1564,6 +1937,36 @@
       applyVisualSettings();
     });
 
+    /* Telefon DND Ayarları */
+    document.getElementById('dndModeSelect').addEventListener('change', function (e) {
+      settings.dndMode = e.target.value;
+      saveSettings();
+      syncDndFieldsVisibility();
+      syncStudyUI();
+    });
+    document.getElementById('dndTopicInput').addEventListener('input', function (e) {
+      settings.dndTopic = e.target.value;
+      saveSettings();
+    });
+    document.getElementById('dndOnUrlInput').addEventListener('input', function (e) {
+      settings.dndOnUrl = e.target.value;
+      saveSettings();
+    });
+    document.getElementById('dndOffUrlInput').addEventListener('input', function (e) {
+      settings.dndOffUrl = e.target.value;
+      saveSettings();
+    });
+    document.getElementById('btnTestDndOn').addEventListener('click', function () {
+      var fb = document.getElementById('dndTestFeedback');
+      fb.textContent = 'Gönderiliyor...';
+      sendDndSignal('on', function (ok, txt) { fb.textContent = txt; });
+    });
+    document.getElementById('btnTestDndOff').addEventListener('click', function () {
+      var fb = document.getElementById('dndTestFeedback');
+      fb.textContent = 'Gönderiliyor...';
+      sendDndSignal('off', function (ok, txt) { fb.textContent = txt; });
+    });
+
     document.getElementById('btnResetAll').addEventListener('click', function () {
       if (confirm('Tüm ayarlar, görevler, kısayollar ve düzen sıfırlansın mı?')) {
         closeWidgetZoom();
@@ -1572,6 +1975,7 @@
           localStorage.removeItem(LEGACY_KEYS[k]);
         }
         settings = clone(DEFAULT_SETTINGS);
+        lastDndStatusText = '';
         applyVisualSettings();
         applyNightFilter();
         applyWidgetsLayout();
@@ -1600,6 +2004,10 @@
   }
 
   /* Başlangıç */
+  refreshStudyDoneDate();
+  if (settings.studyMode) {
+    lastDndStatusText = (settings.dndMode === 'off') ? 'Ayarlanmadı (Ayarlar)' : 'Önceki oturum açık';
+  }
   applyVisualSettings();
   applyNightFilter();
   applyWidgetsLayout();
