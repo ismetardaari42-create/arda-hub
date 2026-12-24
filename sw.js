@@ -1,9 +1,13 @@
-var CACHE_NAME = 'arda-home-v6';
+var CACHE_NAME = 'arda-home-v9';
 var CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './bg-moon.jpg',
+  './bag.png',
+  './dayflow-sunset.jpg',
+  './weather-icon.png',
   './manifest.json',
   './icon-192.png',
   './icon-512.png'
