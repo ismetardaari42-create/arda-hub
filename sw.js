@@ -1,4 +1,4 @@
-var CACHE_NAME = 'arda-home-v9';
+var CACHE_NAME = 'arda-home-v10';
 var CORE_ASSETS = [
   './',
   './index.html',
